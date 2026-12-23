@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-41fe34b9.js";
+            window.path_to_searchindex_js = "searchindex-d78249ca.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-97cf7e8a.js"></script>
+        <script src="toc-f7a65dd1.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -503,6 +503,2851 @@ blocked or failed task after its diagnostic condition has been resolved.</p>
 <li><a href="updater/dwcode-themes/validation.html">Validation and troubleshooting</a></li>
 <li><a href="updater/dwcode-themes/release-status.html">Release status</a></li>
 </ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs"><a class="header" href="#betterjs">BetterJS</a></h1>
+<p>BetterJS is a set of small TypeScript packages for everyday JavaScript and TypeScript work, built on one idea: a function that can fail should say so in its type. Anything that can fail returns the same <code>Result</code>, so validation, retries, timeouts, date parsing, HTTP calls and route handlers all chain the same way, without try/catch.</p>
+<blockquote>
+<p>BetterJS is a separate open-source project, not part of Cybercore. Its own site has the full API reference and a playground: <a href="https://betterjs.pages.dev">betterjs.pages.dev</a>. The source is on <a href="https://github.com/cybercoretech/BetterJS">GitHub</a>.</p>
+</blockquote>
+<h2 id="the-packages"><a class="header" href="#the-packages">The packages</a></h2>
+<p>11 packages, 325 tests, 8.1 KB minified and gzipped for all of them, and no runtime dependencies. Each one installs on its own.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Package</th><th>Version</th><th>What it does</th><th>Depends on</th><th>Exports</th><th>Tests</th><th>Size (min + gzip)</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#betterjs-devresult"><code>@betterjs-dev/result</code></a></td><td>0.2.0</td><td>ok / err instead of throw</td><td>nothing</td><td>17</td><td>23</td><td>0.4 KB</td></tr>
+<tr><td><a href="#betterjs-devvalidation"><code>@betterjs-dev/validation</code></a></td><td>0.2.2</td><td>runtime shape checks</td><td>result</td><td>15</td><td>35</td><td>1.2 KB</td></tr>
+<tr><td><a href="#betterjs-devdatetime"><code>@betterjs-dev/datetime</code></a></td><td>0.1.2</td><td>local-time date math</td><td>result</td><td>13</td><td>18</td><td>0.8 KB</td></tr>
+<tr><td><a href="#betterjs-devtypes"><code>@betterjs-dev/types</code></a></td><td>0.1.1</td><td>type-level utilities</td><td>nothing</td><td>17</td><td>16</td><td>0 bytes</td></tr>
+<tr><td><a href="#betterjs-devimmutable"><code>@betterjs-dev/immutable</code></a></td><td>0.1.1</td><td>structural-sharing updates</td><td>types</td><td>10</td><td>23</td><td>0.6 KB</td></tr>
+<tr><td><a href="#betterjs-devcore"><code>@betterjs-dev/core</code></a></td><td>0.1.1</td><td>error base · typed emitter</td><td>nothing</td><td>5</td><td>11</td><td>0.3 KB</td></tr>
+<tr><td><a href="#betterjs-devutils"><code>@betterjs-dev/utils</code></a></td><td>0.1.1</td><td>asserts · guards · equality</td><td>nothing</td><td>11</td><td>24</td><td>0.6 KB</td></tr>
+<tr><td><a href="#betterjs-devcollections"><code>@betterjs-dev/collections</code></a></td><td>0.1.1</td><td>group · partition · sort</td><td>nothing</td><td>14</td><td>27</td><td>0.7 KB</td></tr>
+<tr><td><a href="#betterjs-devasync"><code>@betterjs-dev/async</code></a></td><td>0.2.1</td><td>retry · timeout · limits</td><td>result</td><td>16</td><td>43</td><td>1.1 KB</td></tr>
+<tr><td><a href="#betterjs-devhttp"><code>@betterjs-dev/http</code></a></td><td>0.3.1</td><td>fetch · retry · schema</td><td>result</td><td>17</td><td>68</td><td>2.8 KB</td></tr>
+<tr><td><a href="#betterjs-devhandler"><code>@betterjs-dev/handler</code></a></td><td>0.3.1</td><td>request · schema · response</td><td>result</td><td>11</td><td>37</td><td>1.3 KB</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="where-to-start"><a class="header" href="#where-to-start">Where to start</a></h2>
+<ul>
+<li><a href="#getting-started">Getting started</a>: install a package and handle your first <code>Result</code>.</li>
+<li><a href="#core-concepts">Core concepts</a>: why a <code>Result</code> beats <code>throw</code>, with a real example.</li>
+<li><a href="#packages">Packages</a>: what each of them does.</li>
+<li><a href="#recipes">Recipes</a>: tested answers to everyday jobs.</li>
+<li><a href="#migration-guides">Migration guides</a>: from try/catch, and from zod.</li>
+<li><a href="#choosing-betterjs">Choosing BetterJS</a>: when to use it, and when another library fits better.</li>
+<li><a href="https://betterjs.pages.dev/play/">Playground</a>: run it in your browser, nothing to install.</li>
+<li><a href="https://betterjs.pages.dev/docs/api/">API reference</a>: every export, with its types.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="getting-started"><a class="header" href="#getting-started">Getting started</a></h1>
+<p>Every package is ESM-only and needs Node 20 or newer (or a browser, Deno, Bun
+or Workers for the web-standard ones). Install one with your favourite package
+manager:</p>
+<pre><code class="language-sh">pnpm add @betterjs-dev/result
+</code></pre>
+<p>Then use it:</p>
+<pre><code class="language-ts">import { ok, err, map, match, tryCatch } from "@betterjs-dev/result";
+
+// Wrap code that might throw
+const parsed = tryCatch(() =&gt; JSON.parse(input));
+
+// Transform the success case, leave failures untouched
+const doubled = map(ok(21), (n) =&gt; n * 2); // ok(42)
+
+// Handle both cases in one place
+const message = match(parsed, {
+  ok: (value) =&gt; `✅ parsed ${JSON.stringify(value)}`,
+  err: (error) =&gt; `❌ invalid JSON: ${String(error)}`,
+});
+</code></pre>
+<p>The <a href="https://betterjs.pages.dev">docs site</a> has the API reference, recipes,
+guides and a playground; each package’s README has its full API too.</p>
+<h2 id="next"><a class="header" href="#next">Next</a></h2>
+<ul>
+<li><a href="#core-concepts">Core concepts</a>: the two tracks, and why every package returns a <code>Result</code>.</li>
+<li>The package pages, starting with <a href="#betterjs-devresult">result</a>.</li>
+<li><a href="#recipes">Recipes</a> for everyday jobs.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="core-concepts"><a class="header" href="#core-concepts">Core concepts</a></h1>
+<p><em>The safe path is the default path.</em></p>
+<p>BetterJS is eleven small TypeScript packages built around one idea: a function that can fail should say so in its type. This is why, and what it looks like in real code.</p>
+<h2 id="the-problem-throw-is-invisible"><a class="header" href="#the-problem-throw-is-invisible">The problem: <code>throw</code> is invisible</a></h2>
+<p>Here is a function that reads a port number:</p>
+<p><code>throwing.ts</code> · tested · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/blog/throwing.ts">source ↗</a></p>
+<pre><code class="language-ts">export function parsePort(text: string): number {
+  const n = Number(text);
+  if (!Number.isInteger(n) || n &lt; 1 || n &gt; 65535) throw new Error(`not a port: ${text}`);
+  return n;
+}
+</code></pre>
+<p>Its type says it returns a <code>number</code>. It doesn’t say “or throws”. Callers find that out by reading the body, or in production. When they do catch it, strict TypeScript types the caught value as <code>unknown</code>, because anything can be thrown. In async code it’s worse: a missing <code>await</code> or <code>.catch</code> turns the failure into an unhandled rejection, far from where it started.</p>
+<p>None of this is a bug in your code. It’s what exceptions are: a second exit from every function, which the type system doesn’t track.</p>
+<h2 id="two-tracks-both-in-the-type"><a class="header" href="#two-tracks-both-in-the-type">Two tracks, both in the type</a></h2>
+<p>Every call has two outcomes: it works, or it fails. A <code>Result</code> puts both in the return type. <code>Result&lt;number, string&gt;</code> is either <code>{ ok: true, value }</code> or <code>{ ok: false, error }</code>: a plain object you can log, store or send.</p>
+<p><code>result.ts</code> · tested · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/compare/result.ts">source ↗</a></p>
+<pre><code class="language-ts">import { err, map, match, ok, type Result } from "@betterjs-dev/result";
+
+export function parsePort(text: string): Result&lt;number, string&gt; {
+  const n = Number(text);
+  return Number.isInteger(n) &amp;&amp; n &gt;= 1 &amp;&amp; n &lt;= 65535 ? ok(n) : err(`not a port: ${text}`);
+}
+
+export const nextPort = (text: string) =&gt;
+  match(
+    map(parsePort(text), (port) =&gt; port + 1),
+    {
+      ok: (next) =&gt; `next port is ${next}`,
+      err: (message) =&gt; message,
+    },
+  );
+</code></pre>
+<p>Now the failure is part of the signature, and the error has a type. <code>map</code> and <code>andThen</code> run the next step only on the ok track; an err passes through untouched. You decide what to do once, at the end, with <code>match</code> or <code>if (result.ok)</code>.</p>
+<p><em>Each step runs on the ok track. The first failure switches to the err track, and nothing after it runs until you handle it.</em></p>
+<h2 id="one-type-eleven-packages"><a class="header" href="#one-type-eleven-packages">One type, eleven packages</a></h2>
+<p>The idea isn’t new: Rust and Swift build it in, and libraries like neverthrow bring it to TypeScript. What BetterJS adds is consistency. Validation, retries, timeouts, date parsing and HTTP calls all return the same <code>Result</code>, so a whole job can stay on one track.</p>
+<p>Here is a real one: fetch a user with retries and a deadline per attempt, validate the JSON, and shape it for the UI.</p>
+<p><code>safe-path.ts</code> · tested with a fake fetch · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/blog/safe-path.ts">source ↗</a></p>
+<pre><code class="language-ts">import { createClient, formatError, type Fetch } from "@betterjs-dev/http";
+import { map, mapErr, type Result } from "@betterjs-dev/result";
+import { number, object, string } from "@betterjs-dev/validation";
+
+const User = object({
+  id: number(),
+  name: string().refine((s) =&gt; s.length &gt; 0, "must not be empty"),
+  email: string(),
+});
+
+type Options = { fetch?: Fetch; timeoutMs?: number; delay?: number };
+type Profile = { id: number; name: string; initials: string };
+
+export async function loadUser(
+  id: number,
+  { fetch, timeoutMs = 5000, delay = 200 }: Options = {},
+): Promise&lt;Result&lt;Profile, string&gt;&gt; {
+  const api = createClient({
+    baseUrl: "https://example.com/api/",
+    timeout: timeoutMs, // each attempt's deadline; a request that hangs is aborted
+    retry: { attempts: 3, delay }, // network errors, timeouts and 5xx; never a 404
+    ...(fetch ? { fetch } : {}),
+  });
+
+  // 1. Fetch and validate: the schema checks the JSON and gives it its type.
+  const user = await api.get(`users/${id}`, { schema: User });
+
+  // 2. Shape. It runs only on the ok track.
+  const profile = map(user, (u) =&gt; ({ id: u.id, name: u.name, initials: initials(u.name) }));
+
+  // One error type for the caller: a readable message.
+  return mapErr(profile, (error) =&gt; `user ${id}: ${formatError(error)}`);
+}
+
+const initials = (name: string) =&gt;
+  name
+    .split(" ")
+    .map((part) =&gt; part[0])
+    .join("");
+</code></pre>
+<p>There is no try/catch. <code>@betterjs-dev/http</code> aborts an attempt that runs past its deadline, retries what is safe to retry, and hands back an err with the kind of failure (<code>network</code>, <code>timeout</code>, <code>status</code>, <code>validation</code>…) instead of throwing. Nothing escapes <code>loadUser</code>. The caller gets <code>Result&lt;Profile, string&gt;</code> and has to look at both cases before it can use the profile.</p>
+<p>The <a href="#call-an-api-without-trycatch">call an API recipe</a> turns each kind of failure into a message for the user, and the <a href="#fetch-with-retries-and-a-timeout">fetch with retries recipe</a> shows how the same thing is built by hand.</p>
+<h2 id="what-it-isnt"><a class="header" href="#what-it-isnt">What it isn’t</a></h2>
+<ul>
+<li>Not a framework. Eleven separate packages; install one. <code>@betterjs-dev/result</code> is 367 bytes minified and gzipped, all eleven together are 8.1 KB, and none of them has a runtime dependency.</li>
+<li>Not the deepest library in any one area. zod has more built-in checks, neverthrow more Result helpers, date-fns locales and time zones. The <a href="#choosing-betterjs">comparison page</a> says when to pick them instead.</li>
+<li>Not 1.0 yet. It’s 0.x: the API can still change, and every change is in the changelogs.</li>
+</ul>
+<h2 id="the-numbers"><a class="header" href="#the-numbers">The numbers</a></h2>
+<ul>
+<li>11 packages, 325 tests, and type tests that fail CI when a type stops doing what it promises.</li>
+<li>8.1 KB minified and gzipped for all eleven; zero runtime dependencies.</li>
+<li>Published to npm with provenance; MIT licence.</li>
+</ul>
+<h2 id="try-it"><a class="header" href="#try-it">Try it</a></h2>
+<ul>
+<li>Run it in your browser, nothing to install: <a href="https://betterjs.pages.dev/play/">the playground</a>.</li>
+<li>Moving existing code: <a href="#from-trycatch-to-result">from try/catch</a>, <a href="#from-zod-to-betterjs-validation">from zod</a>.</li>
+<li>Twelve tested <a href="#recipes">recipes</a> and the <a href="https://betterjs.pages.dev/docs/api/">API reference</a>.</li>
+<li><code>npm install @betterjs-dev/result</code>, and the source on <a href="https://github.com/cybercoretech/BetterJS">GitHub ↗</a>.</li>
+</ul>
+<p>Questions, criticism and bug reports are welcome: <a href="https://github.com/cybercoretech/BetterJS/issues">open an issue ↗</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="packages"><a class="header" href="#packages">Packages</a></h1>
+<p>Each package installs on its own.</p>
+<ul>
+<li><a href="#betterjs-devresult">@betterjs-dev/result</a>: ok / err instead of throw</li>
+<li><a href="#betterjs-devvalidation">@betterjs-dev/validation</a>: runtime shape checks</li>
+<li><a href="#betterjs-devdatetime">@betterjs-dev/datetime</a>: local-time date math</li>
+<li><a href="#betterjs-devtypes">@betterjs-dev/types</a>: type-level utilities</li>
+<li><a href="#betterjs-devimmutable">@betterjs-dev/immutable</a>: structural-sharing updates</li>
+<li><a href="#betterjs-devcore">@betterjs-dev/core</a>: error base · typed emitter</li>
+<li><a href="#betterjs-devutils">@betterjs-dev/utils</a>: asserts · guards · equality</li>
+<li><a href="#betterjs-devcollections">@betterjs-dev/collections</a>: group · partition · sort</li>
+<li><a href="#betterjs-devasync">@betterjs-dev/async</a>: retry · timeout · limits</li>
+<li><a href="#betterjs-devhttp">@betterjs-dev/http</a>: fetch · retry · schema</li>
+<li><a href="#betterjs-devhandler">@betterjs-dev/handler</a>: request · schema · response</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devresult"><a class="header" href="#betterjs-devresult">@betterjs-dev/result</a></h1>
+<p>Explicit success/failure handling for TypeScript and JavaScript.</p>
+<p><code>Result&lt;T, E&gt;</code> is either an <code>Ok&lt;T&gt;</code> holding a value or an <code>Err&lt;E&gt;</code> holding an
+error. It replaces exceptions with a value you can inspect, match, and chain.</p>
+<h2 id="install"><a class="header" href="#install">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/result
+</code></pre>
+<h2 id="usage"><a class="header" href="#usage">Usage</a></h2>
+<pre><code class="language-ts">import { ok, err, isOk, map, andThen, match, tryCatch } from "@betterjs-dev/result";
+
+const parsed = tryCatch(() =&gt; JSON.parse(input));
+// Result&lt;unknown, unknown&gt;
+
+const message = match(parsed, {
+  ok: (value) =&gt; `parsed: ${JSON.stringify(value)}`,
+  err: (error) =&gt; `invalid JSON: ${String(error)}`,
+});
+</code></pre>
+<h2 id="api"><a class="header" href="#api">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Function</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ok(value)</code></td><td>Build a success</td></tr>
+<tr><td><code>err(error)</code></td><td>Build a failure</td></tr>
+<tr><td><code>isOk(result)</code> / <code>isErr(result)</code></td><td>Narrow the union</td></tr>
+<tr><td><code>map(result, fn)</code></td><td>Transform a success</td></tr>
+<tr><td><code>mapErr(result, fn)</code></td><td>Transform a failure</td></tr>
+<tr><td><code>andThen(result, fn)</code></td><td>Chain a function returning a <code>Result</code></td></tr>
+<tr><td><code>unwrapOr(result, fallback)</code></td><td>Value or fallback</td></tr>
+<tr><td><code>unwrap(result)</code></td><td>Value, or throw the error</td></tr>
+<tr><td><code>expect(result, message)</code></td><td>Value, or throw a labelled error</td></tr>
+<tr><td><code>match(result, { ok, err })</code></td><td>Fold both cases into one value</td></tr>
+<tr><td><code>tryCatch(fn)</code></td><td>Capture a thrown exception</td></tr>
+<tr><td><code>fromPromise(promise)</code></td><td>Capture a rejected promise</td></tr>
+<tr><td><code>all(results)</code></td><td>Turn many results into one</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="design-notes"><a class="header" href="#design-notes">Design notes</a></h2>
+<ul>
+<li><code>E</code> defaults to <code>Error</code>, which fits catching thrown exceptions. Use a narrower
+error type when the failure modes are known.</li>
+<li><code>tryCatch</code> and <code>fromPromise</code> type the error as <code>unknown</code>, because JavaScript
+can throw anything. Narrow it with <code>mapErr</code> once you know the failure modes.</li>
+<li>Plain objects are used rather than classes, so results serialize cleanly and
+tree-shake as ordinary data.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/result/">API reference for result</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devvalidation"><a class="header" href="#betterjs-devvalidation">@betterjs-dev/validation</a></h1>
+<p>Runtime validation and data-shape checking for TypeScript and JavaScript.</p>
+<p>TypeScript types vanish at runtime. This package checks the data that actually
+arrives from JSON, files, networks, or untyped JavaScript callers, and returns
+the same type you declared.</p>
+<h2 id="install-1"><a class="header" href="#install-1">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/validation
+</code></pre>
+<h2 id="usage-1"><a class="header" href="#usage-1">Usage</a></h2>
+<pre><code class="language-ts">import { array, number, object, string, union, literal } from "@betterjs-dev/validation";
+
+const user = object({
+  name: string(),
+  age: number().optional(),
+  role: union([literal("admin"), literal("member")]),
+  tags: array(string()),
+});
+
+type User = Infer&lt;typeof user&gt;; // { name: string; age?: number; role: "admin" | "member"; tags: string[] }
+
+// Throws ValidationError on invalid input
+const value = user.parse(JSON.parse(raw));
+
+// Or get a Result instead of an exception
+const result = user.safeParse(JSON.parse(raw));
+if (result.ok) {
+  use(result.value);
+} else {
+  for (const issue of result.error.issues) {
+    console.log(issue.path.join("."), issue.message);
+  }
+}
+</code></pre>
+<h2 id="api-1"><a class="header" href="#api-1">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Function</th><th>Validates</th></tr>
+</thead>
+<tbody>
+<tr><td><code>string()</code></td><td>Strings</td></tr>
+<tr><td><code>number()</code></td><td>Finite numbers</td></tr>
+<tr><td><code>boolean()</code></td><td>Booleans</td></tr>
+<tr><td><code>literal(value)</code></td><td>One exact literal</td></tr>
+<tr><td><code>array(item)</code></td><td>Arrays of one validator</td></tr>
+<tr><td><code>object(shape)</code></td><td>Objects; extra keys dropped, <code>optional()</code> keys become optional</td></tr>
+<tr><td><code>union(options)</code></td><td>The first matching option</td></tr>
+<tr><td><code>unknown()</code></td><td>Anything (escape hatch)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every validator has:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Method</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>parse(value)</code></td><td>Returns the typed value or throws <code>ValidationError</code></td></tr>
+<tr><td><code>safeParse(value)</code></td><td>Returns <code>Result&lt;T, ValidationError&gt;</code></td></tr>
+<tr><td><code>.optional()</code></td><td>Also accepts <code>undefined</code></td></tr>
+<tr><td><code>.nullable()</code></td><td>Also accepts <code>null</code></td></tr>
+<tr><td><code>.refine(fn, message?)</code></td><td>Adds a predicate</td></tr>
+<tr><td><code>.transform(fn)</code></td><td>Maps a valid value to a new type</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Infer&lt;typeof validator&gt;</code> extracts the validated type.</p>
+<h2 id="standard-schema"><a class="header" href="#standard-schema">Standard Schema</a></h2>
+<p>Every validator implements <a href="https://standardschema.dev">Standard Schema</a> v1
+(<code>validator["~standard"]</code>, vendor <code>"betterjs"</code>), so it plugs into tools that
+accept one, such as tRPC, Hono or TanStack Form, with no adapter.</p>
+<p>It also works the other way: <code>fromStandard</code> wraps a schema from any Standard
+Schema library (zod, valibot, arktype, …) so it returns a <code>Result</code> with a
+<code>ValidationError</code>, like the validators here.</p>
+<pre><code class="language-ts">import { fromStandard } from "@betterjs-dev/validation";
+import { z } from "zod";
+
+const user = fromStandard(z.object({ name: z.string() }));
+
+const result = await user.safeParse(input); // Result&lt;{ name: string }, ValidationError&gt;
+const value = await user.parse(input); // or reject with ValidationError
+</code></pre>
+<p><code>fromStandard</code> returns async <code>parse</code> and <code>safeParse</code>, because a Standard Schema
+may validate asynchronously. Issue paths are reduced to plain keys and indexes.</p>
+<h2 id="design-notes-1"><a class="header" href="#design-notes-1">Design notes</a></h2>
+<ul>
+<li>Failures are collected, not just the first one: a <code>ValidationError</code> carries
+every issue with its path (<code>["user", "tags", 1]</code>).</li>
+<li>No coercion: <code>number()</code> rejects <code>"3"</code>. Convert deliberately before
+validating.</li>
+<li>Object schemas drop unknown keys, so the output matches the declared type.</li>
+<li><code>safeParse</code> returns a <code>Result</code> from <code>@betterjs-dev/result</code>.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/validation/">API reference for validation</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devdatetime"><a class="header" href="#betterjs-devdatetime">@betterjs-dev/datetime</a></h1>
+<p>Date and time utilities for TypeScript and JavaScript. Pure functions over the
+native <code>Date</code>: nothing mutates its input.</p>
+<h2 id="install-2"><a class="header" href="#install-2">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/datetime
+</code></pre>
+<h2 id="api-2"><a class="header" href="#api-2">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Function</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>isValid(date)</code></td><td>Whether a <code>Date</code> is a real moment</td></tr>
+<tr><td><code>parseIso(input)</code></td><td>Parses an ISO string into <code>Result&lt;Date, Error&gt;</code></td></tr>
+<tr><td><code>formatDate(date, pattern?)</code></td><td>Token formatting: <code>YYYY MM DD HH mm ss</code></td></tr>
+<tr><td><code>addDays(date, n)</code></td><td>Shift by days</td></tr>
+<tr><td><code>addMonths(date, n)</code></td><td>Shift by months, clamped to the target month’s last day</td></tr>
+<tr><td><code>startOfDay(date)</code> / <code>startOfMonth(date)</code></td><td>Truncate to a boundary</td></tr>
+<tr><td><code>isSameDay(a, b)</code></td><td>Same local calendar day</td></tr>
+<tr><td><code>daysBetween(a, b)</code></td><td>Whole calendar days between two dates</td></tr>
+<tr><td><code>isWeekend(date)</code></td><td>Saturday or Sunday</td></tr>
+<tr><td><code>toUnixSeconds(date)</code> / <code>fromUnixSeconds(s)</code></td><td>Unix epoch conversion</td></tr>
+<tr><td><code>formatDuration(ms)</code></td><td><code>"1d 2h 3m 4s"</code> style short spans</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="usage-2"><a class="header" href="#usage-2">Usage</a></h2>
+<pre><code class="language-ts">import {
+  addMonths,
+  daysBetween,
+  formatDate,
+  formatDuration,
+  parseIso,
+} from "@betterjs-dev/datetime";
+
+const parsed = parseIso("2026-12-11");
+if (parsed.ok) {
+  const inAMonth = addMonths(parsed.value, 1);
+  console.log(formatDate(inAMonth, "DD/MM/YYYY"));
+  console.log(daysBetween(parsed.value, inAMonth));
+}
+
+console.log(formatDuration(Date.now() - startedAt)); // "2m 14s"
+</code></pre>
+<h2 id="design-notes-2"><a class="header" href="#design-notes-2">Design notes</a></h2>
+<ul>
+<li>All calendar functions use <strong>local time</strong>; <code>parseIso</code> follows the <code>Date</code>
+constructor’s ISO rules (a date-only string is UTC midnight).</li>
+<li><code>parseIso</code> returns a <code>Result</code> (from <code>@betterjs-dev/result</code>) rather than throwing,
+so callers decide what an invalid date means.</li>
+<li><code>addMonths</code> clamps: Jan 31 + 1 month is Feb 28 (or 29 in a leap year).</li>
+<li><code>formatDuration</code> throws <code>RangeError</code> for negative or non-finite spans.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/datetime/">API reference for datetime</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devtypes"><a class="header" href="#betterjs-devtypes">@betterjs-dev/types</a></h1>
+<p>Reusable TypeScript types and type-level utilities. Types only: nothing is
+emitted at runtime.</p>
+<h2 id="install-3"><a class="header" href="#install-3">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/types
+</code></pre>
+<h2 id="api-3"><a class="header" href="#api-3">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Type</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Brand&lt;T, B&gt;</code> / <code>Unbrand&lt;T&gt;</code></td><td>Nominal typing over a base type</td></tr>
+<tr><td><code>Prettify&lt;T&gt;</code></td><td>Flattens intersections for readable editor hints</td></tr>
+<tr><td><code>DeepReadonly&lt;T&gt;</code></td><td>Readonly at every depth</td></tr>
+<tr><td><code>DeepPartial&lt;T&gt;</code></td><td>Optional at every depth</td></tr>
+<tr><td><code>JsonValue</code> / <code>JsonObject</code> / <code>JsonArray</code></td><td>What JSON can hold</td></tr>
+<tr><td><code>NonEmptyArray&lt;T&gt;</code></td><td>An array with at least one item</td></tr>
+<tr><td><code>Dictionary&lt;T&gt;</code></td><td><code>Record&lt;string, T&gt;</code></td></tr>
+<tr><td><code>Maybe&lt;T&gt;</code></td><td>`T</td></tr>
+<tr><td><code>Primitive</code></td><td>JavaScript primitive values</td></tr>
+<tr><td><code>LooseAutocomplete&lt;T&gt;</code></td><td>Literal suggestions while accepting any string</td></tr>
+<tr><td><code>RequireAtLeastOne&lt;T, Keys&gt;</code></td><td>At least one of <code>Keys</code> present</td></tr>
+<tr><td><code>RequireExactlyOne&lt;T, Keys&gt;</code></td><td>Exactly one of <code>Keys</code> present</td></tr>
+<tr><td><code>XOR&lt;T, U&gt;</code></td><td>One of two types, never both</td></tr>
+<tr><td><code>UnionToIntersection&lt;U&gt;</code></td><td>Turns a union into an intersection</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="usage-3"><a class="header" href="#usage-3">Usage</a></h2>
+<pre><code class="language-ts">import type { Brand, JsonValue, NonEmptyArray, RequireExactlyOne } from "@betterjs-dev/types";
+
+type UserId = Brand&lt;string, "UserId"&gt;;
+type Payload = JsonValue;
+type Items = NonEmptyArray&lt;string&gt;;
+type Auth = RequireExactlyOne&lt;{ password?: string; token?: string }&gt;;
+</code></pre>
+<h2 id="testing"><a class="header" href="#testing">Testing</a></h2>
+<p>Because there is no runtime code, the meaningful tests are type assertions with
+<code>expectTypeOf</code>. They live in <code>src/types.test.ts</code> and are enforced by:</p>
+<pre><code class="language-sh">pnpm typecheck   # checks the assertions with tsc
+pnpm test        # runs the file (assertions are no-ops at runtime)
+</code></pre>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/types/">API reference for types</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devimmutable"><a class="header" href="#betterjs-devimmutable">@betterjs-dev/immutable</a></h1>
+<p>Immutable data helpers and patterns for TypeScript and JavaScript. Every
+function returns a new value (or a frozen one) and never changes its input’s
+contents.</p>
+<h2 id="install-4"><a class="header" href="#install-4">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/immutable
+</code></pre>
+<h2 id="api-4"><a class="header" href="#api-4">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Function</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>getIn(value, path)</code></td><td>Read a nested value</td></tr>
+<tr><td><code>setIn(value, path, replacement)</code></td><td>Copy with a nested value replaced</td></tr>
+<tr><td><code>updateIn(value, path, fn)</code></td><td>Copy with <code>fn</code> applied at a path</td></tr>
+<tr><td><code>mergeDeep(base, patch)</code></td><td>Deep merge; arrays are replaced</td></tr>
+<tr><td><code>freezeDeep(value)</code></td><td>Recursively <code>Object.freeze</code></td></tr>
+<tr><td><code>pick(value, keys)</code> / <code>omit(value, keys)</code></td><td>Copy with keys kept / dropped</td></tr>
+<tr><td><code>push(items, ...values)</code></td><td>Copy with values appended</td></tr>
+<tr><td><code>removeAt(items, index)</code></td><td>Copy without one item</td></tr>
+<tr><td><code>updateAt(items, index, fn)</code></td><td>Copy with one item replaced</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="usage-4"><a class="header" href="#usage-4">Usage</a></h2>
+<pre><code class="language-ts">import { getIn, mergeDeep, setIn, updateIn } from "@betterjs-dev/immutable";
+
+const next = setIn(state, ["user", "name"], "Ada");
+const bumped = updateIn(cart, ["items", 0, "qty"], (qty) =&gt; (qty as number) + 1);
+const merged = mergeDeep(config, { server: { port: 8080 } });
+const name = getIn&lt;string&gt;(next, ["user", "name"]);
+</code></pre>
+<h2 id="design-notes-3"><a class="header" href="#design-notes-3">Design notes</a></h2>
+<ul>
+<li><strong>Structural sharing:</strong> <code>setIn</code> copies only the objects and arrays along the
+path; untouched branches keep their identity, so <code>===</code> checks still work.</li>
+<li><code>mergeDeep</code> merges plain objects recursively but replaces arrays and
+non-plain values (dates, regexes, class instances). <code>undefined</code> patch values
+are ignored.</li>
+<li><code>freezeDeep</code> freezes the given value in place; use it on values you own.</li>
+<li>Paths are arrays of keys and indexes: <code>["a", 0, "b"]</code>.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/immutable/">API reference for immutable</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devcore"><a class="header" href="#betterjs-devcore">@betterjs-dev/core</a></h1>
+<p>Shared foundations and common primitives for the BetterJS ecosystem.</p>
+<p><strong>Admission criterion:</strong> <code>core</code> holds low-level runtime primitives that other
+<code>@betterjs-dev</code> packages build on. It is <strong>not</strong> an umbrella that re-exports the
+other packages, and it is not a dumping ground for helpers that belong in
+<code>utils</code>, <code>types</code>, <code>result</code> or a focused package.</p>
+<h2 id="install-5"><a class="header" href="#install-5">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/core
+</code></pre>
+<h2 id="api-5"><a class="header" href="#api-5">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Export</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>BetterJsError</code></td><td>Base error class with an optional <code>code</code> and <code>cause</code></td></tr>
+<tr><td><code>createEmitter&lt;T&gt;()</code></td><td>Minimal typed event emitter (<code>on</code>, <code>once</code>, <code>off</code>, <code>emit</code>, <code>size</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="usage-5"><a class="header" href="#usage-5">Usage</a></h2>
+<pre><code class="language-ts">import { BetterJsError, createEmitter } from "@betterjs-dev/core";
+
+class TimeoutError extends BetterJsError {
+  constructor(ms: number) {
+    super(`timed out after ${ms}ms`, { code: "E_TIMEOUT" });
+    this.name = "TimeoutError";
+  }
+}
+
+const changed = createEmitter&lt;string&gt;();
+const unsubscribe = changed.on((name) =&gt; console.log(`${name} changed`));
+changed.emit("config.json");
+unsubscribe();
+</code></pre>
+<h2 id="design-notes-4"><a class="header" href="#design-notes-4">Design notes</a></h2>
+<ul>
+<li>Errors get a stable <code>code</code> so callers can branch on a machine-readable value
+instead of matching messages.</li>
+<li>The emitter is synchronous and ordered: listeners run in subscription order,
+listeners added during an emit wait for the next one, and removing a listener
+during an emit skips it.</li>
+<li>Adoption across packages is incremental: existing packages keep their own
+error classes until a deliberate refactor moves them onto <code>BetterJsError</code>.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/core/">API reference for core</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devutils"><a class="header" href="#betterjs-devutils">@betterjs-dev/utils</a></h1>
+<p>Carefully selected general-purpose utilities for TypeScript and JavaScript.</p>
+<p><strong>Admission criterion:</strong> a function belongs here only if it is general-purpose,
+dependency-free, and does not fit a focused package better (<code>result</code>, <code>async</code>,
+<code>validation</code>, <code>collections</code>, <code>datetime</code>, <code>immutable</code>, <code>types</code>). This package is
+not a dumping ground.</p>
+<h2 id="install-6"><a class="header" href="#install-6">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/utils
+</code></pre>
+<h2 id="api-6"><a class="header" href="#api-6">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Function</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>invariant(condition, message?)</code></td><td>Throws unless truthy; narrows the type</td></tr>
+<tr><td><code>assertNever(value)</code></td><td>Exhaustiveness check for switches</td></tr>
+<tr><td><code>identity(value)</code></td><td>Returns its argument</td></tr>
+<tr><td><code>noop()</code></td><td>Does nothing</td></tr>
+<tr><td><code>once(fn)</code></td><td>Runs at most once, caching the result</td></tr>
+<tr><td><code>tap(value, fn)</code></td><td>Runs a side effect, returns the value</td></tr>
+<tr><td><code>clamp(value, min, max)</code></td><td>Keeps a number in range</td></tr>
+<tr><td><code>isDefined(value)</code></td><td>Not <code>null</code>/<code>undefined</code>, narrowed</td></tr>
+<tr><td><code>hasOwn(value, key)</code></td><td>Own-property check, narrowed to <code>keyof T</code></td></tr>
+<tr><td><code>typedEntries(value)</code></td><td><code>Object.entries</code> with <code>keyof T</code> keys</td></tr>
+<tr><td><code>deepEqual(a, b)</code></td><td>Structural equality for plain data</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="usage-6"><a class="header" href="#usage-6">Usage</a></h2>
+<pre><code class="language-ts">import { clamp, deepEqual, invariant, once, typedEntries } from "@betterjs-dev/utils";
+
+invariant(config, "config is required");
+
+const progress = clamp(done / total, 0, 1);
+const connect = once(() =&gt; openConnection());
+
+for (const [key, value] of typedEntries(settings)) {
+  // key is "theme" | "fontSize", value is string | number
+}
+
+deepEqual({ a: [1, 2] }, { a: [1, 2] }); // true
+</code></pre>
+<h2 id="design-notes-5"><a class="header" href="#design-notes-5">Design notes</a></h2>
+<ul>
+<li><code>invariant</code> narrows types (<code>asserts condition</code>), so it doubles as a runtime
+check and a compile-time guard.</li>
+<li><code>deepEqual</code> handles primitives, arrays, plain objects and <code>Date</code>. Class
+instances, <code>Map</code>, <code>Set</code> and cycles are compared by reference only.</li>
+<li><code>clamp</code> throws <code>RangeError</code> when <code>min &gt; max</code> instead of returning nonsense.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/utils/">API reference for utils</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devcollections"><a class="header" href="#betterjs-devcollections">@betterjs-dev/collections</a></h1>
+<p>Useful collection abstractions and operations for TypeScript and JavaScript.</p>
+<p>Plain functions over plain arrays and objects: no wrapper classes, no hidden
+state, and nothing mutates its input.</p>
+<h2 id="install-7"><a class="header" href="#install-7">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/collections
+</code></pre>
+<h2 id="api-7"><a class="header" href="#api-7">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Function</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>chunk(items, size)</code></td><td>Splits into groups of at most <code>size</code></td></tr>
+<tr><td><code>uniq(items)</code></td><td>Removes duplicates, keeping order</td></tr>
+<tr><td><code>uniqBy(items, key)</code></td><td>Removes duplicates by a derived key</td></tr>
+<tr><td><code>zip(a, b)</code></td><td>Pairs items by index</td></tr>
+<tr><td><code>range(start, end?, step?)</code></td><td>Numbers in a range</td></tr>
+<tr><td><code>compact(items)</code></td><td>Drops <code>null</code> and <code>undefined</code></td></tr>
+<tr><td><code>partition(items, fn)</code></td><td>Splits into <code>[matching, rest]</code></td></tr>
+<tr><td><code>sortBy(items, key)</code></td><td>Sorted copy by a derived key (stable)</td></tr>
+<tr><td><code>minBy / maxBy(items, key)</code></td><td>Item with the smallest / largest key</td></tr>
+<tr><td><code>sumBy(items, key)</code></td><td>Sum of a derived number</td></tr>
+<tr><td><code>groupBy(items, key)</code></td><td>Groups into <code>Record&lt;K, T[]&gt;</code></td></tr>
+<tr><td><code>countBy(items, key)</code></td><td>Counts per key</td></tr>
+<tr><td><code>indexBy(items, key)</code></td><td>Indexes into <code>Record&lt;K, T&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="usage-7"><a class="header" href="#usage-7">Usage</a></h2>
+<pre><code class="language-ts">import { groupBy, partition, sortBy, uniqBy } from "@betterjs-dev/collections";
+
+const byTeam = groupBy(people, (person) =&gt; person.team);
+const [admins, everyoneElse] = partition(people, (person) =&gt; person.admin);
+const ordered = sortBy(people, (person) =&gt; person.name);
+const uniqueEmails = uniqBy(people, (person) =&gt; person.email);
+</code></pre>
+<h2 id="design-notes-6"><a class="header" href="#design-notes-6">Design notes</a></h2>
+<ul>
+<li>Every function is pure: inputs are never mutated (<code>sortBy</code> copies first).</li>
+<li><code>chunk</code>, <code>range</code> and friends throw <code>RangeError</code> on impossible arguments
+instead of silently producing nonsense.</li>
+<li>Keyed groupers return plain objects, so they serialize and spread normally.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/collections/">API reference for collections</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devasync"><a class="header" href="#betterjs-devasync">@betterjs-dev/async</a></h1>
+<p>Async control-flow and promise utilities for TypeScript and JavaScript.</p>
+<h2 id="install-8"><a class="header" href="#install-8">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/async
+</code></pre>
+<h2 id="api-8"><a class="header" href="#api-8">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Function</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sleep(ms, { signal? })</code></td><td>Wait, optionally abortable</td></tr>
+<tr><td><code>deferred&lt;T&gt;()</code></td><td>A promise with outside <code>resolve</code> / <code>reject</code></td></tr>
+<tr><td><code>withTimeout(promise, ms, { signal? })</code></td><td>Stop waiting after <code>ms</code>, rejecting with <code>TimeoutError</code></td></tr>
+<tr><td><code>retry(fn, options?)</code></td><td>Retry with exponential backoff</td></tr>
+<tr><td><code>createSemaphore(limit)</code></td><td>Cap how many tasks run at once</td></tr>
+<tr><td><code>mapLimit(items, limit, fn, { signal? })</code></td><td><code>Promise.all</code> with bounded concurrency</td></tr>
+<tr><td><code>safeRetry(fn, options?)</code></td><td><code>retry</code>, returning <code>Result&lt;T, unknown&gt;</code></td></tr>
+<tr><td><code>safeWithTimeout(promise, ms, options?)</code></td><td><code>withTimeout</code>, returning <code>Result&lt;T, unknown&gt;</code></td></tr>
+<tr><td><code>safeMapLimit(items, limit, fn, options?)</code></td><td><code>mapLimit</code>, returning <code>Result&lt;U[], unknown&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="usage-8"><a class="header" href="#usage-8">Usage</a></h2>
+<pre><code class="language-ts">import { mapLimit, retry, sleep, withTimeout, TimeoutError } from "@betterjs-dev/async";
+
+// At most 8 downloads at once
+const pages = await mapLimit(urls, 8, (url) =&gt; fetch(url).then((r) =&gt; r.text()));
+
+// Retry a flaky call
+const response = await retry(() =&gt; fetch(url), { attempts: 5, delay: 200 });
+
+// Give up waiting after 5 seconds
+try {
+  await withTimeout(work(), 5000);
+} catch (error) {
+  if (error instanceof TimeoutError) {
+    // took too long
+  }
+}
+
+// Abortable pause
+await sleep(250, { signal: controller.signal });
+</code></pre>
+<h2 id="results-instead-of-throws"><a class="header" href="#results-instead-of-throws">Results instead of throws</a></h2>
+<p>The <code>safe*</code> versions never throw and never reject: every failure comes back as
+an <code>err</code> from <a href="#betterjs-devresult"><code>@betterjs-dev/result</code></a>, so a whole pipeline can run
+without <code>try</code> / <code>catch</code>.</p>
+<pre><code class="language-ts">import { safeRetry, safeWithTimeout, TimeoutError } from "@betterjs-dev/async";
+
+const response = await safeRetry(() =&gt; fetch(url), { attempts: 3 });
+if (!response.ok) {
+  console.error("gave up:", response.error);
+}
+
+const page = await safeWithTimeout(fetch(url), 5000);
+if (!page.ok &amp;&amp; page.error instanceof TimeoutError) {
+  // took too long
+}
+</code></pre>
+<h2 id="design-notes-7"><a class="header" href="#design-notes-7">Design notes</a></h2>
+<ul>
+<li><code>withTimeout</code> stops waiting; it does not cancel the underlying operation.
+Pass a signal into the operation itself if it needs cancelling.</li>
+<li><code>sleep</code>, <code>withTimeout</code>, <code>retry</code> and <code>mapLimit</code> accept an <code>AbortSignal</code> where a
+wait can be interrupted.</li>
+<li><code>mapLimit</code> preserves input order and stops starting new items after the first
+failure; already-running items finish.</li>
+<li>Invalid arguments (negative durations, non-positive limits) throw
+<code>RangeError</code> rather than silently coercing.</li>
+<li><code>safe*</code> functions also return invalid arguments (such as <code>attempts: 0</code>) as
+<code>err(RangeError)</code> instead of throwing, so they keep the never-throws promise.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/async/">API reference for async</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devhttp"><a class="header" href="#betterjs-devhttp">@betterjs-dev/http</a></h1>
+<p>A small HTTP client on top of <code>fetch</code> that never throws. Every request returns
+<code>Result&lt;T, HttpError&gt;</code>: timeouts that really abort, retries only where a request
+is safe to repeat, and an optional schema check of the response body.</p>
+<p>Web standard only (<code>fetch</code>, <code>Response</code>, <code>AbortController</code>), so it runs the same
+in browsers, Node 20+, Deno, Bun and Workers. No third-party dependencies;
+under 3 KB minified and gzipped.</p>
+<h2 id="install-9"><a class="header" href="#install-9">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/http
+</code></pre>
+<h2 id="usage-9"><a class="header" href="#usage-9">Usage</a></h2>
+<pre><code class="language-ts">import { createClient, formatError } from "@betterjs-dev/http";
+import { number, object, string } from "@betterjs-dev/validation";
+
+const api = createClient({
+  baseUrl: "https://example.com/api/",
+  headers: { authorization: `Bearer ${token}` },
+  timeout: 5000,
+});
+
+const User = object({ id: number(), name: string() });
+
+const user = await api.get(`users/${id}`, { schema: User });
+//    ^? Result&lt;{ id: number; name: string }, HttpError&gt;
+
+if (!user.ok) {
+  switch (user.error.kind) {
+    case "status":
+      return show(user.error.status === 404 ? "No such user" : "Server error");
+    case "timeout":
+    case "network":
+      return show("Can't reach the server, try again");
+    default:
+      return show(formatError(user.error));
+  }
+}
+render(user.value.name);
+</code></pre>
+<p><code>schema</code> takes any <a href="https://standardschema.dev">Standard Schema</a>: BetterJS
+validators, zod, valibot and others. The data’s type comes from it.</p>
+<h2 id="api-9"><a class="header" href="#api-9">API</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Export</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>request(url, options?)</code></td><td>One request; returns <code>Result&lt;HttpResponse&lt;T&gt;, HttpError&gt;</code></td></tr>
+<tr><td><code>createClient(defaults?)</code></td><td>A client with <code>baseUrl</code> and shared defaults</td></tr>
+<tr><td><code>client.request(path, opts)</code></td><td><code>request</code> with the client’s defaults: the full response</td></tr>
+<tr><td><code>client.get / post / put / patch / delete(path, opts)</code></td><td>Just the body: <code>Result&lt;T, HttpError&gt;</code></td></tr>
+<tr><td><code>formatError(error)</code></td><td>One line describing an error, for logs and messages</td></tr>
+<tr><td><code>isRetryable(error)</code></td><td>The default retry rule, to extend in your own <code>retryOn</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>HttpResponse&lt;T&gt;</code> is <code>{ data, status, headers, url, attempts }</code>.</p>
+<h3 id="options"><a class="header" href="#options">Options</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>method</code></td><td><code>"GET"</code></td><td>Any HTTP method (not on the shortcuts)</td></tr>
+<tr><td><code>query</code></td><td></td><td>Query parameters; <code>undefined</code> values are skipped</td></tr>
+<tr><td><code>json</code></td><td></td><td>A value sent as JSON, with <code>content-type: application/json</code></td></tr>
+<tr><td><code>body</code></td><td></td><td>Any fetch body, sent as it is (not with <code>json</code>)</td></tr>
+<tr><td><code>schema</code></td><td></td><td>Any Standard Schema; checks and types the body</td></tr>
+<tr><td><code>as</code></td><td><code>"json"</code></td><td><code>"json"</code>, <code>"text"</code>, <code>"bytes"</code> or <code>"none"</code>; an empty JSON body is <code>undefined</code></td></tr>
+<tr><td><code>timeout</code></td><td><code>10000</code></td><td>Milliseconds per attempt, covering the body too; aborts the request; <code>false</code> for none</td></tr>
+<tr><td><code>retry</code></td><td>see below</td><td><code>{ attempts, delay, backoff, maxDelay, retryOn }</code>, or <code>false</code></td></tr>
+<tr><td><code>maxBytes</code></td><td>10 MB</td><td>Largest body read</td></tr>
+<tr><td><code>signal</code></td><td></td><td>Cancels the request and any wait between attempts</td></tr>
+<tr><td><code>headers</code></td><td></td><td>Extra headers; a client’s are merged under the request’s</td></tr>
+<tr><td><code>fetch</code></td><td>global <code>fetch</code></td><td>The fetch to use (tests, proxies)</td></tr>
+<tr><td><code>init</code></td><td></td><td>Other fetch options (<code>credentials</code>, <code>cache</code>, <code>redirect</code>…), passed through</td></tr>
+<tr><td><code>allowOtherOrigin</code></td><td><code>false</code></td><td>Lets a client request leave the <code>baseUrl</code> origin</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="errors"><a class="header" href="#errors">Errors</a></h2>
+<p><code>HttpError</code> is a plain object; switch on <code>kind</code> and TypeScript checks every case
+is handled. Every error has <code>url</code>, <code>method</code> and <code>attempts</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>kind</code></th><th>When</th><th>Extra fields</th></tr>
+</thead>
+<tbody>
+<tr><td><code>network</code></td><td>fetch rejected (DNS, refused, reset, CORS)</td><td><code>cause</code></td></tr>
+<tr><td><code>timeout</code></td><td>an attempt took longer than <code>timeout</code></td><td><code>ms</code></td></tr>
+<tr><td><code>aborted</code></td><td>your <code>signal</code> fired</td><td><code>reason</code></td></tr>
+<tr><td><code>status</code></td><td>the answer was outside 200–299</td><td><code>status</code>, <code>statusText</code>, <code>headers</code>, <code>body</code> (first 2 KB)</td></tr>
+<tr><td><code>too-large</code></td><td>the body was over <code>maxBytes</code></td><td><code>status</code>, <code>limit</code></td></tr>
+<tr><td><code>parse</code></td><td>the body was not valid JSON</td><td><code>status</code>, <code>cause</code></td></tr>
+<tr><td><code>validation</code></td><td>the schema rejected the body</td><td><code>status</code>, <code>issues</code></td></tr>
+<tr><td><code>invalid</code></td><td>bad URL or options; nothing was sent</td><td><code>message</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="retries"><a class="header" href="#retries">Retries</a></h2>
+<ul>
+<li><strong>Attempts:</strong> 2 for <code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>, <code>PUT</code> and <code>DELETE</code>; 1 for <code>POST</code>
+and <code>PATCH</code>, so they are never repeated unless you set <code>retry.attempts</code>.</li>
+<li><strong>Retried:</strong> <code>network</code>, <code>timeout</code>, and statuses 408, 425, 429, 500, 502, 503
+and 504. Never an abort, a bad request, or a body that arrived but was wrong.</li>
+<li><strong>Waits:</strong> 200 ms, doubling each time, at most 5 s, with random jitter of up
+to 50%. On 429 and 503 a <code>Retry-After</code> header is followed instead; one longer
+than <code>maxDelay</code> ends the retries rather than waiting.</li>
+</ul>
+<h2 id="safety"><a class="header" href="#safety">Safety</a></h2>
+<ul>
+<li>A client never sends its headers to another origin: a full URL outside
+<code>baseUrl</code>’s origin is refused (<code>invalid</code>) unless the request sets
+<code>allowOtherOrigin</code>.</li>
+<li>Bodies are read with a size limit, and the timeout covers reading them, so a
+slow or huge answer can’t hang or fill memory.</li>
+<li>Error bodies are cut to 2 KB, so logging an error stays small.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/http/">API reference for http</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="betterjs-devhandler"><a class="header" href="#betterjs-devhandler">@betterjs-dev/handler</a></h1>
+<p>Write a route handler without try/catch. <code>handle(spec, fn)</code> checks the request’s
+params, query and JSON body with your schemas, runs your function with typed
+input, and turns the <code>Result</code> it returns into a <code>Response</code>. Every error is an
+<a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457</a> problem details body.</p>
+<p>It is not a router: it makes a web-standard <code>(request) =&gt; Promise&lt;Response&gt;</code>
+that plugs into the router you already use, in Hono, Next.js, Bun, Deno or
+Workers. No third-party dependencies; about 1.3 KB minified and gzipped.</p>
+<h2 id="install-10"><a class="header" href="#install-10">Install</a></h2>
+<pre><code class="language-sh">pnpm add @betterjs-dev/handler
+</code></pre>
+<h2 id="usage-10"><a class="header" href="#usage-10">Usage</a></h2>
+<pre><code class="language-ts">import { handle, reply } from "@betterjs-dev/handler";
+import { err, ok } from "@betterjs-dev/result";
+import { boolean, object, string } from "@betterjs-dev/validation";
+
+export const createTodo = handle(
+  {
+    params: object({ list: string() }),
+    body: object({ title: string(), done: boolean().optional() }),
+    // Your errors → a status and a message. TypeScript checks this covers
+    // every error the function below returns.
+    errors: (error: "list-not-found" | "list-full") =&gt;
+      error === "list-not-found"
+        ? { status: 404, title: "No such list" }
+        : { status: 409, title: "The list is full" },
+  },
+  async ({ params, body }) =&gt; {
+    //      ^? { list: string }, { title: string; done?: boolean }
+    const list = await lists.find(params.list);
+    if (!list) return err("list-not-found");
+    if (list.items.length &gt;= 100) return err("list-full");
+    return ok(reply(201, await list.add(body))); // 201 + JSON
+  },
+);
+</code></pre>
+<p>Schemas can be any <a href="https://standardschema.dev">Standard Schema</a>: BetterJS
+validation, zod, valibot and others.</p>
+<h2 id="in-each-framework"><a class="header" href="#in-each-framework">In each framework</a></h2>
+<p>Route params come from <code>context.params</code> (an object or a promise of one), or
+else from <code>request.params</code>.</p>
+<pre><code class="language-ts">// Hono: pass the raw Request and its params
+app.post("/lists/:list/todos", (c) =&gt; createTodo(c.req.raw, { params: c.req.param() }));
+
+// Next.js App Router: app/lists/[list]/todos/route.ts
+export const POST = createTodo;
+
+// Bun.serve routes (Bun 1.2.3+)
+Bun.serve({ routes: { "/lists/:list/todos": { POST: createTodo } } });
+
+// Deno and Cloudflare Workers: one handle(…) for the whole service
+Deno.serve(service);
+export default { fetch: service };
+</code></pre>
+<h2 id="what-your-function-returns"><a class="header" href="#what-your-function-returns">What your function returns</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Return</th><th>Response</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ok(value)</code></td><td>200, the value as JSON</td></tr>
+<tr><td><code>ok(undefined)</code></td><td>204, no body</td></tr>
+<tr><td><code>ok(reply(status, data, headers))</code></td><td>That status, headers and JSON</td></tr>
+<tr><td><code>ok(new Response(…))</code></td><td>Passed through unchanged (streams, files, redirects)</td></tr>
+<tr><td><code>err(error)</code></td><td>What <code>errors(error)</code> gives; a 500 without a mapping</td></tr>
+<tr><td>a throw or a rejection</td><td>500, with nothing internal in the body</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="errors-1"><a class="header" href="#errors-1">Errors</a></h2>
+<p>Every error response is <code>application/problem+json</code>:</p>
+<pre><code class="language-json">{
+  "type": "about:blank",
+  "status": 400,
+  "title": "The request is not valid",
+  "issues": [
+    { "in": "body", "path": "title", "message": "expected string, got undefined" },
+    { "in": "query", "path": "page", "message": "expected string, got undefined" }
+  ]
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Status</th><th>When</th></tr>
+</thead>
+<tbody>
+<tr><td>400</td><td>The body is not valid JSON, or params, query or body fail their schema (all issues listed)</td></tr>
+<tr><td>413</td><td>The body is larger than <code>maxBytes</code></td></tr>
+<tr><td>415</td><td>There is a body schema and the content-type is not JSON</td></tr>
+<tr><td>yours</td><td>Your function returned <code>err</code> and <code>errors</code> mapped it</td></tr>
+<tr><td>500</td><td>Your function threw, or returned an <code>err</code> with no mapping</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="options-1"><a class="header" href="#options-1">Options</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>params</code></td><td>none</td><td>Schema for the route params</td></tr>
+<tr><td><code>query</code></td><td>none</td><td>Schema for the query string, as an object of strings (a repeated key gives an array)</td></tr>
+<tr><td><code>body</code></td><td>none</td><td>Schema for the JSON body. Without it the body is not read</td></tr>
+<tr><td><code>errors</code></td><td>none</td><td>Maps each error you return to <code>{ status, title, detail? }</code></td></tr>
+<tr><td><code>maxBytes</code></td><td>1 MB</td><td>Largest body read, checked from content-length and while streaming. <code>Infinity</code> turns it off; <code>NaN</code> or a negative number makes every request a 500</td></tr>
+<tr><td><code>onError</code></td><td>none</td><td><code>(error, request) =&gt; void</code>: gets throws and unmapped errors, for your logger</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="safety-1"><a class="header" href="#safety-1">Safety</a></h2>
+<ul>
+<li><strong>Nothing internal leaks.</strong> A throw, or an error with no mapping, is a 500 with
+a fixed message. Messages and stack traces go only to <code>onError</code>.</li>
+<li><strong>Bounded bodies.</strong> 1 MB by default, checked from <code>content-length</code> and again
+while streaming, so a wrong header or a slow trickle can’t use up memory.</li>
+<li><strong>Only what you declared.</strong> The body is read only with a schema and only as
+JSON. BetterJS’s <code>object</code> keeps only declared keys, so a stray <code>isAdmin</code>
+never reaches your code.</li>
+<li><strong>Problem bodies come from your mapping only</strong>: <code>status</code>, <code>title</code> and an
+optional <code>detail</code>, never the error itself.</li>
+</ul>
+<hr>
+<p>Every export, with its types and examples: <a href="https://betterjs.pages.dev/docs/api/handler/">API reference for handler</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="recipes"><a class="header" href="#recipes">Recipes</a></h1>
+<p><em>Real tasks. Tested code.</em></p>
+<p>12 everyday jobs, start to finish. Each recipe is a real file in the repo with a test beside it that runs on every commit, so the code you copy works with the version you install.</p>
+<p>Moving existing code over? See the <a href="#from-trycatch-to-result">try/catch</a> and <a href="#from-zod-to-betterjs-validation">zod</a> migration guides.</p>
+<ol>
+<li><a href="#read-a-config-file-that-might-be-broken">01<strong>Read a config file that might be broken</strong> (A config file can fail in two ways: it is not JSON at all, or it is JSON with the wrong fields.)resultvalidation</a></li>
+<li><a href="#validate-an-api-request-and-report-every-problem">02<strong>Validate an API request and report every problem</strong> (The request body is <code>unknown</code> until it is checked.)resulttypesvalidation</a></li>
+<li><a href="#call-an-api-without-trycatch">03<strong>Call an API without try/catch</strong> (<code>@betterjs-dev/http</code> wraps <code>fetch</code> so every call returns a <code>Result</code>.)httpvalidation</a></li>
+<li><a href="#write-an-api-route-without-trycatch">04<strong>Write an API route without try/catch</strong> (<code>@betterjs-dev/handler</code> is the server side of the previous recipe.)handlerresultvalidation</a></li>
+<li><a href="#fetch-with-retries-and-a-timeout">05<strong>Fetch with retries and a timeout</strong> (Network calls fail in ways that fix themselves (a 503, a dropped connection, a request that hangs) and ways that don’t (a 404).)asyncresult</a></li>
+<li><a href="#process-many-items-a-few-at-a-time-and-keep-every-failure">06<strong>Process many items, a few at a time, and keep every failure</strong> (<code>Promise.all</code> starts everything at once and rejects on the first failure.)asyncresult</a></li>
+<li><a href="#use-a-schema-from-another-library">07<strong>Use a schema from another library</strong> (Standard Schema is a small shared interface that zod, valibot, arktype and others implement.)validation</a></li>
+<li><a href="#group-and-total-records">08<strong>Group and total records</strong> (A report on raw rows: total per customer, biggest first, plus the single largest order and the grand total.)collectionsutils</a></li>
+<li><a href="#update-nested-state-without-changing-the-original">09<strong>Update nested state without changing the original</strong> (UI state (React, Redux, signals) must be replaced, not edited, so the framework can see what changed.)immutabletypes</a></li>
+<li><a href="#work-out-a-monthly-renewal-date">10<strong>Work out a monthly renewal date</strong> (A subscription renews on the same day each month.)datetimeresult</a></li>
+<li><a href="#make-a-switch-fail-to-compile-when-a-case-is-missing">11<strong>Make a switch fail to compile when a case is missing</strong> (Add a new kind to a union and every <code>switch</code> over it should have to handle it.)utils</a></li>
+<li><a href="#typed-events">12<strong>Typed events</strong> (Listeners get the exact event type, so <code>e.percent</code> is only reachable after checking <code>e.type === "progress"</code>, and a typo in an event name is a compile error rather than a listener that never fires.)core</a></li>
+</ol>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="read-a-config-file-that-might-be-broken"><a class="header" href="#read-a-config-file-that-might-be-broken">Read a config file that might be broken</a></h1>
+<p>A config file can fail in two ways: it is not JSON at all, or it is JSON with the wrong fields. <code>tryCatch</code> turns the first failure into a value and <code>safeParse</code> the second, and <code>andThen</code> chains them, so the code reads top to bottom with no try/catch. Every wrong field is reported at once, instead of one per restart.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#andThen">andThen</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#mapErr">mapErr</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#tryCatch">tryCatch</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#Result">Result</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#boolean">boolean</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#number">number</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#object">object</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#string">string</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#Infer">Infer</a></li>
+</ul>
+<p><code>config-file.ts</code></p>
+<pre><code class="language-ts">import { andThen, mapErr, tryCatch, type Result } from "@betterjs-dev/result";
+import { boolean, number, object, string, type Infer } from "@betterjs-dev/validation";
+
+const Config = object({
+  host: string(),
+  port: number().refine((n) =&gt; Number.isInteger(n) &amp;&amp; n &gt;= 1 &amp;&amp; n &lt;= 65535, "must be 1–65535"),
+  debug: boolean().optional(),
+});
+
+export type Config = Infer&lt;typeof Config&gt;;
+
+export function loadConfig(text: string): Result&lt;Config, string&gt; {
+  const json = mapErr(
+    tryCatch(() =&gt; JSON.parse(text) as unknown),
+    (error) =&gt; `config is not valid JSON: ${(error as Error).message}`,
+  );
+
+  return andThen(json, (value) =&gt;
+    mapErr(Config.safeParse(value), (error) =&gt; {
+      const fields = error.issues.map((issue) =&gt; `${issue.path.join(".")}: ${issue.message}`);
+      return `config is invalid: ${fields.join("; ")}`;
+    }),
+  );
+}
+</code></pre>
+<p><strong>The test that checks it config-file.test.ts</strong></p>
+<p><code>config-file.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { loadConfig } from "./config-file.js";
+
+describe("loadConfig", () =&gt; {
+  it("returns the config when the file is valid", () =&gt; {
+    expect(loadConfig('{ "host": "0.0.0.0", "port": 8080 }')).toEqual({
+      ok: true,
+      value: { host: "0.0.0.0", port: 8080 },
+    });
+  });
+
+  it("keeps the optional field when it is there", () =&gt; {
+    const result = loadConfig('{ "host": "a", "port": 1, "debug": true }');
+    expect(result.ok &amp;&amp; result.value.debug).toBe(true);
+  });
+
+  it("explains a file that is not JSON", () =&gt; {
+    const result = loadConfig("{ host: ");
+    expect(result.ok).toBe(false);
+    expect(!result.ok &amp;&amp; result.error).toMatch(/^config is not valid JSON: /);
+  });
+
+  it("lists every wrong field, not only the first", () =&gt; {
+    expect(loadConfig('{ "host": 42, "port": 70000 }')).toEqual({
+      ok: false,
+      error: "config is invalid: host: expected string, got 42; port: must be 1–65535",
+    });
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/config-file.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/config-file.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="validate-an-api-request-and-report-every-problem"><a class="header" href="#validate-an-api-request-and-report-every-problem">Validate an API request and report every problem</a></h1>
+<p>The request body is <code>unknown</code> until it is checked. One validator both checks it and gives you its TypeScript type, so the two can’t drift apart. When it fails, the response lists one message per field, which is the shape most form libraries expect. <code>Brand</code> marks the email as checked: a plain string can’t be passed where an <code>Email</code> is required.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#match">match</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/types/#Brand">Brand</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#literal">literal</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#number">number</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#object">object</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#string">string</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#union">union</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#Infer">Infer</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#ValidationIssue">ValidationIssue</a></li>
+</ul>
+<p><code>api-payload.ts</code></p>
+<pre><code class="language-ts">import { match } from "@betterjs-dev/result";
+import type { Brand } from "@betterjs-dev/types";
+import {
+  literal,
+  number,
+  object,
+  string,
+  union,
+  type Infer,
+  type ValidationIssue,
+} from "@betterjs-dev/validation";
+
+export type Email = Brand&lt;string, "Email"&gt;;
+
+const Signup = object({
+  email: string()
+    .refine((s) =&gt; /^[^@\s]+@[^@\s]+$/.test(s), "must be an email address")
+    .transform((s) =&gt; s as Email),
+  age: number().refine((n) =&gt; n &gt;= 13, "must be 13 or older"),
+  plan: union([literal("free"), literal("pro")]),
+});
+
+export type Signup = Infer&lt;typeof Signup&gt;;
+
+export type SignupResponse =
+  { status: 201; body: Signup } | { status: 422; body: { errors: Record&lt;string, string&gt; } };
+
+/** The first message for each field, keyed by its path. */
+function byField(issues: readonly ValidationIssue[]): Record&lt;string, string&gt; {
+  const errors: Record&lt;string, string&gt; = {};
+  for (const issue of issues) errors[issue.path.join(".") || "(body)"] ??= issue.message;
+  return errors;
+}
+
+export function handleSignup(body: unknown): SignupResponse {
+  return match(Signup.safeParse(body), {
+    ok: (user): SignupResponse =&gt; ({ status: 201, body: user }),
+    err: (error): SignupResponse =&gt; ({ status: 422, body: { errors: byField(error.issues) } }),
+  });
+}
+</code></pre>
+<p><strong>The test that checks it api-payload.test.ts</strong></p>
+<p><code>api-payload.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { handleSignup } from "./api-payload.js";
+
+describe("handleSignup", () =&gt; {
+  it("creates the user from a valid body", () =&gt; {
+    expect(handleSignup({ email: "ada@example.com", age: 36, plan: "pro" })).toEqual({
+      status: 201,
+      body: { email: "ada@example.com", age: 36, plan: "pro" },
+    });
+  });
+
+  it("answers 422 with one message per bad field", () =&gt; {
+    expect(handleSignup({ email: "nope", age: 9, plan: "gold" })).toEqual({
+      status: 422,
+      body: {
+        errors: {
+          email: "must be an email address",
+          age: "must be 13 or older",
+          plan: 'no union variant matched (expected "free", got "gold"; expected "pro", got "gold")',
+        },
+      },
+    });
+  });
+
+  it("rejects a body that is not an object", () =&gt; {
+    expect(handleSignup("hello")).toEqual({
+      status: 422,
+      body: { errors: { "(body)": "expected object, got string" } },
+    });
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/api-payload.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/api-payload.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="call-an-api-without-trycatch"><a class="header" href="#call-an-api-without-trycatch">Call an API without try/catch</a></h1>
+<p><code>@betterjs-dev/http</code> wraps <code>fetch</code> so every call returns a <code>Result</code>. A client holds what every request shares: the base URL, a timeout that aborts a request that hangs, and retries. Retries apply only where they are safe: a GET is tried twice, a POST is sent once.</p>
+<p>The schema checks the answer and gives the data its type. When something goes wrong, the error says which kind of failure it was, so one <code>switch</code> can turn each kind into a message for the user. “Fetch with retries and a timeout” builds the same retries and timeouts by hand.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/http/#createClient">createClient</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/http/#Fetch">Fetch</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/http/#HttpError">HttpError</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#array">array</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#boolean">boolean</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#number">number</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#object">object</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#string">string</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#Infer">Infer</a></li>
+</ul>
+<p><code>call-api.ts</code></p>
+<pre><code class="language-ts">import { createClient, type Fetch, type HttpError } from "@betterjs-dev/http";
+import { array, boolean, number, object, string, type Infer } from "@betterjs-dev/validation";
+
+const Todo = object({ id: number(), title: string(), done: boolean() });
+export type Todo = Infer&lt;typeof Todo&gt;;
+
+export interface TodoApiOptions {
+  /** Defaults to the global `fetch`; tests pass a fake. */
+  fetch?: Fetch;
+  /** Deadline for each attempt, in milliseconds. */
+  timeout?: number;
+  /** Wait before a retry, in milliseconds. */
+  retryDelay?: number;
+}
+
+export function todoApi({ fetch, timeout = 5000, retryDelay = 200 }: TodoApiOptions = {}) {
+  const api = createClient({
+    baseUrl: "https://example.com/api/",
+    timeout,
+    retry: { delay: retryDelay },
+    ...(fetch ? { fetch } : {}),
+  });
+  return {
+    list: () =&gt; api.get("todos", { schema: array(Todo) }),
+    add: (title: string) =&gt; api.post("todos", { json: { title }, schema: Todo }),
+  };
+}
+
+/** What to tell the user for each kind of failure. */
+export function message(error: HttpError): string {
+  switch (error.kind) {
+    case "status":
+      if (error.status === 404) return "Not found.";
+      if (error.status &gt;= 500) return "The server had a problem. Try again.";
+      return `The server refused the request (${error.status}).`;
+    case "network":
+    case "timeout":
+      return "Can't reach the server. Check your connection.";
+    case "aborted":
+      return "Cancelled.";
+    case "parse":
+    case "validation":
+    case "too-large":
+      return "The server sent something unexpected.";
+    case "invalid":
+      return "This request can't be sent.";
+  }
+}
+</code></pre>
+<p><strong>The test that checks it call-api.test.ts</strong></p>
+<p><code>call-api.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { message, todoApi } from "./call-api.js";
+
+// A fake fetch that answers in turn: a status and body, "drop" for a network
+// failure, or "hang" for a request that waits until it is aborted.
+function server(...answers: ([number, unknown] | "drop" | "hang")[]) {
+  const calls: { method: string; body: unknown }[] = [];
+  const fetch = (_url: string, init: RequestInit): Promise&lt;Response&gt; =&gt; {
+    calls.push({ method: String(init.method), body: init.body });
+    const answer = answers.shift() ?? [200, []];
+    if (answer === "drop") return Promise.reject(new TypeError("fetch failed"));
+    if (answer === "hang") {
+      return new Promise((_, reject) =&gt; {
+        init.signal?.addEventListener("abort", () =&gt; reject(init.signal?.reason));
+      });
+    }
+    return Promise.resolve(new Response(JSON.stringify(answer[1]), { status: answer[0] }));
+  };
+  return { fetch, calls };
+}
+
+const todo = { id: 1, title: "Write the recipe", done: false };
+
+describe("call an API", () =&gt; {
+  it("lists todos, checked and typed by the schema", async () =&gt; {
+    const { fetch } = server([200, [todo]]);
+    expect(await todoApi({ fetch }).list()).toEqual({ ok: true, value: [todo] });
+  });
+
+  it("retries a GET after a 503", async () =&gt; {
+    const { fetch, calls } = server([503, {}], [200, [todo]]);
+    expect((await todoApi({ fetch, retryDelay: 1 }).list()).ok).toBe(true);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("sends a POST once, even when it fails", async () =&gt; {
+    const { fetch, calls } = server([503, {}], [201, todo]);
+    const added = await todoApi({ fetch, retryDelay: 1 }).add("Write the recipe");
+    expect(!added.ok &amp;&amp; message(added.error)).toBe("The server had a problem. Try again.");
+    expect(calls).toEqual([{ method: "POST", body: '{"title":"Write the recipe"}' }]);
+  });
+
+  it("explains each kind of failure in words for the user", async () =&gt; {
+    const cases: [Parameters&lt;typeof server&gt;[0], string][] = [
+      [[404, {}], "Not found."],
+      [[403, {}], "The server refused the request (403)."],
+      ["drop", "Can't reach the server. Check your connection."],
+      [[200, [{ id: "1" }]], "The server sent something unexpected."],
+    ];
+    for (const [answer, text] of cases) {
+      const { fetch } = server(answer, answer);
+      const result = await todoApi({ fetch, retryDelay: 1 }).list();
+      expect(!result.ok &amp;&amp; message(result.error)).toBe(text);
+    }
+  });
+
+  it("gives up on a request that hangs", async () =&gt; {
+    const { fetch } = server("hang", "hang");
+    const result = await todoApi({ fetch, timeout: 20, retryDelay: 1 }).list();
+    expect(!result.ok &amp;&amp; message(result.error)).toBe(
+      "Can't reach the server. Check your connection.",
+    );
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/call-api.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/call-api.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="write-an-api-route-without-trycatch"><a class="header" href="#write-an-api-route-without-trycatch">Write an API route without try/catch</a></h1>
+<p><code>@betterjs-dev/handler</code> is the server side of the previous recipe. You say what the route accepts with schemas and what each of your errors means as HTTP; your code only handles the happy path and returns a <code>Result</code>.</p>
+<p>A body that fails the schema never reaches your code: it gets a 400 that lists every issue. An <code>err</code> you return gets the status from <code>errors</code>, and TypeScript checks that mapping covers every error the route returns. If something throws, the client gets a plain 500 and the details go only to your log. Each handler is a web-standard <code>(request) =&gt; Response</code>, so it plugs into Hono, Next.js, Bun, Deno or Workers.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/handler/#handle">handle</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/handler/#reply">reply</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#err">err</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#ok">ok</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#boolean">boolean</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#object">object</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#string">string</a></li>
+</ul>
+<p><code>api-route.ts</code></p>
+<pre><code class="language-ts">import { handle, reply } from "@betterjs-dev/handler";
+import { err, ok } from "@betterjs-dev/result";
+import { boolean, object, string } from "@betterjs-dev/validation";
+
+const NewTodo = object({ title: string(), done: boolean().optional() });
+
+export interface Todo {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export interface TodoRoutesOptions {
+  /** Where todos live; a database in a real app. */
+  store?: Map&lt;string, Todo&gt;;
+  /** How many todos the list holds. */
+  limit?: number;
+  /** Your logger: gets anything that crashed. */
+  log?: (error: unknown) =&gt; void;
+}
+
+export function todoRoutes({ store = new Map(), limit = 100, log }: TodoRoutesOptions = {}) {
+  const onError = (error: unknown) =&gt; log?.(error);
+
+  // POST /todos
+  const create = handle(
+    {
+      body: NewTodo,
+      errors: (_error: "list-full") =&gt; ({
+        status: 409,
+        title: "The list is full",
+        detail: `A list holds ${limit} todos.`,
+      }),
+      onError,
+    },
+    ({ body }) =&gt; {
+      if (store.size &gt;= limit) return err("list-full");
+      const todo: Todo = {
+        id: String(store.size + 1),
+        title: body.title,
+        done: body.done ?? false,
+      };
+      store.set(todo.id, todo);
+      return ok(reply(201, todo, { location: `/todos/${todo.id}` }));
+    },
+  );
+
+  // GET /todos/:id
+  const read = handle(
+    {
+      params: object({ id: string() }),
+      errors: (_error: "not-found") =&gt; ({ status: 404, title: "No such todo" }),
+      onError,
+    },
+    ({ params }) =&gt; {
+      const todo = store.get(params.id);
+      return todo ? ok(todo) : err("not-found");
+    },
+  );
+
+  return { create, read };
+}
+
+// In Hono, for example:
+//   const { create, read } = todoRoutes();
+//   app.post("/todos", (c) =&gt; create(c.req.raw));
+//   app.get("/todos/:id", (c) =&gt; read(c.req.raw, { params: c.req.param() }));
+</code></pre>
+<p><strong>The test that checks it api-route.test.ts</strong></p>
+<p><code>api-route.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { todoRoutes, type Todo } from "./api-route.js";
+
+const URL_ = "https://example.com/todos";
+
+function post(body: unknown) {
+  return new Request(URL_, {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: { "content-type": "application/json" },
+  });
+}
+
+describe("write an API route", () =&gt; {
+  it("creates a todo: 201, the todo, and where to find it", async () =&gt; {
+    const { create } = todoRoutes();
+    const res = await create(post({ title: "Write the recipe" }));
+    expect(res.status).toBe(201);
+    expect(res.headers.get("location")).toBe("/todos/1");
+    expect(await res.json()).toEqual({ id: "1", title: "Write the recipe", done: false });
+  });
+
+  it("answers a body that fails the schema with 400 and every issue", async () =&gt; {
+    const res = await todoRoutes().create(post({ done: "yes" }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      title: "The request is not valid",
+      issues: [
+        { in: "body", path: "title", message: "expected string, got undefined" },
+        { in: "body", path: "done", message: 'expected boolean, got "yes"' },
+      ],
+    });
+  });
+
+  it("answers a full list with 409, from the errors mapping", async () =&gt; {
+    const { create } = todoRoutes({ limit: 1 });
+    await create(post({ title: "one" }));
+    const res = await create(post({ title: "two" }));
+    expect(res.status).toBe(409);
+    expect(res.headers.get("content-type")).toBe("application/problem+json");
+    expect(await res.json()).toEqual({
+      type: "about:blank",
+      status: 409,
+      title: "The list is full",
+      detail: "A list holds 1 todos.",
+    });
+  });
+
+  it("reads a todo by the id in the route, or answers 404", async () =&gt; {
+    const { create, read } = todoRoutes();
+    await create(post({ title: "milk" }));
+    const found = await read(new Request(`${URL_}/1`), { params: { id: "1" } });
+    expect(await found.json()).toEqual({ id: "1", title: "milk", done: false });
+    const missing = await read(new Request(`${URL_}/9`), { params: { id: "9" } });
+    expect(missing.status).toBe(404);
+  });
+
+  it("turns a crash into a 500 that keeps the details for the log only", async () =&gt; {
+    class BrokenStore extends Map&lt;string, Todo&gt; {
+      override set(): this {
+        throw new Error("disk full at /var/lib/todos");
+      }
+    }
+    const logged: unknown[] = [];
+    const { create } = todoRoutes({ store: new BrokenStore(), log: (error) =&gt; logged.push(error) });
+    const res = await create(post({ title: "milk" }));
+    expect(res.status).toBe(500);
+    expect(await res.text()).not.toContain("disk full");
+    expect(logged).toEqual([new Error("disk full at /var/lib/todos")]);
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/api-route.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/api-route.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="fetch-with-retries-and-a-timeout"><a class="header" href="#fetch-with-retries-and-a-timeout">Fetch with retries and a timeout</a></h1>
+<p>Network calls fail in ways that fix themselves (a 503, a dropped connection, a request that hangs) and ways that don’t (a 404). This retries only the first kind, waits longer after each failure, and gives each attempt its own deadline, aborting a request that hangs. The caller gets a <code>Result</code>, so a failure is a value it has to handle, not an exception it might forget.</p>
+<p>This is how it works underneath, built from <code>@betterjs-dev/async</code>. For real code, <code>@betterjs-dev/http</code> (“Call an API” above) does all of it in one call.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/async/#safeRetry">safeRetry</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/async/#withTimeout">withTimeout</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#Result">Result</a></li>
+</ul>
+<p><code>fetch-retry.ts</code></p>
+<pre><code class="language-ts">import { safeRetry, withTimeout } from "@betterjs-dev/async";
+import type { Result } from "@betterjs-dev/result";
+
+export class HttpError extends Error {
+  readonly status: number;
+
+  constructor(status: number, url: string) {
+    super(`${url} answered ${status}`);
+    this.name = "HttpError";
+    this.status = status;
+  }
+}
+
+type Fetch = (url: string, init?: { signal?: AbortSignal }) =&gt; Promise&lt;Response&gt;;
+
+export interface GetJsonOptions {
+  /** Defaults to the global `fetch`; tests pass a fake. */
+  fetch?: Fetch;
+  /** Deadline for each attempt. */
+  timeoutMs?: number;
+  /** Wait before the first retry; doubles after each one. */
+  delay?: number;
+}
+
+export function getJson&lt;T = unknown&gt;(
+  url: string,
+  { fetch: fetchImpl = fetch, timeoutMs = 5000, delay = 200 }: GetJsonOptions = {},
+): Promise&lt;Result&lt;T, unknown&gt;&gt; {
+  return safeRetry(
+    async () =&gt; {
+      const controller = new AbortController();
+      try {
+        const response = await withTimeout(
+          fetchImpl(url, { signal: controller.signal }),
+          timeoutMs,
+        );
+        if (!response.ok) throw new HttpError(response.status, url);
+        return (await response.json()) as T;
+      } catch (error) {
+        controller.abort(); // don't leave a hung request running
+        throw error;
+      }
+    },
+    {
+      attempts: 3,
+      delay,
+      backoff: 2,
+      // A 4xx won't fix itself: retry only server errors, timeouts and network failures.
+      shouldRetry: (error) =&gt; !(error instanceof HttpError &amp;&amp; error.status &lt; 500),
+    },
+  );
+}
+</code></pre>
+<p><strong>The test that checks it fetch-retry.test.ts</strong></p>
+<p><code>fetch-retry.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { HttpError, getJson } from "./fetch-retry.js";
+
+// A fake fetch that answers with the given statuses in turn.
+function fakeFetch(...answers: (number | "hang")[]) {
+  const calls: string[] = [];
+  const fetch = (url: string) =&gt; {
+    calls.push(url);
+    const next = answers.shift() ?? 200;
+    if (next === "hang") return new Promise&lt;Response&gt;(() =&gt; {});
+    return Promise.resolve(new Response(JSON.stringify({ n: calls.length }), { status: next }));
+  };
+  return { fetch, calls };
+}
+
+const fast = { delay: 1, timeoutMs: 50 };
+
+describe("getJson", () =&gt; {
+  it("retries server errors and returns the body", async () =&gt; {
+    const { fetch, calls } = fakeFetch(503, 502, 200);
+    expect(await getJson("/api", { fetch, ...fast })).toEqual({ ok: true, value: { n: 3 } });
+    expect(calls).toHaveLength(3);
+  });
+
+  it("does not retry a 404", async () =&gt; {
+    const { fetch, calls } = fakeFetch(404);
+    const result = await getJson("/missing", { fetch, ...fast });
+    expect(!result.ok &amp;&amp; result.error).toBeInstanceOf(HttpError);
+    expect(!result.ok &amp;&amp; (result.error as HttpError).status).toBe(404);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("gives up after three attempts", async () =&gt; {
+    const { fetch, calls } = fakeFetch(500, 500, 500, 200);
+    const result = await getJson("/api", { fetch, ...fast });
+    expect(result.ok).toBe(false);
+    expect(calls).toHaveLength(3);
+  });
+
+  it("treats a hung request as a failure and retries it", async () =&gt; {
+    const { fetch, calls } = fakeFetch("hang", 200);
+    expect(await getJson("/api", { fetch, ...fast })).toEqual({ ok: true, value: { n: 2 } });
+    expect(calls).toHaveLength(2);
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/fetch-retry.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/fetch-retry.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="process-many-items-a-few-at-a-time-and-keep-every-failure"><a class="header" href="#process-many-items-a-few-at-a-time-and-keep-every-failure">Process many items, a few at a time, and keep every failure</a></h1>
+<p><code>Promise.all</code> starts everything at once and rejects on the first failure. For 1,000 uploads you usually want neither: <code>mapLimit</code> keeps at most <code>limit</code> running, and wrapping each job in <code>fromPromise</code> turns its failure into a value, so one bad item can’t stop the batch. Results come back in input order. (<code>safeMapLimit</code> is the other choice when the first failure should stop everything.)</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/async/#mapLimit">mapLimit</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#fromPromise">fromPromise</a></li>
+</ul>
+<p><code>batch-limit.ts</code></p>
+<pre><code class="language-ts">import { mapLimit } from "@betterjs-dev/async";
+import { fromPromise } from "@betterjs-dev/result";
+
+export interface BatchReport&lt;U&gt; {
+  done: U[];
+  failed: { id: number; reason: string }[];
+}
+
+export async function processAll&lt;U&gt;(
+  ids: readonly number[],
+  work: (id: number) =&gt; Promise&lt;U&gt;,
+  limit = 5,
+): Promise&lt;BatchReport&lt;U&gt;&gt; {
+  const settled = await mapLimit(ids, limit, async (id) =&gt; ({
+    id,
+    result: await fromPromise(work(id)),
+  }));
+
+  const report: BatchReport&lt;U&gt; = { done: [], failed: [] };
+  for (const { id, result } of settled) {
+    if (result.ok) report.done.push(result.value);
+    else {
+      const reason = result.error instanceof Error ? result.error.message : String(result.error);
+      report.failed.push({ id, reason });
+    }
+  }
+  return report;
+}
+</code></pre>
+<p><strong>The test that checks it batch-limit.test.ts</strong></p>
+<p><code>batch-limit.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { processAll } from "./batch-limit.js";
+
+describe("processAll", () =&gt; {
+  it("never runs more than the limit at once and keeps every failure", async () =&gt; {
+    let running = 0;
+    let peak = 0;
+    const work = async (id: number) =&gt; {
+      running++;
+      peak = Math.max(peak, running);
+      await new Promise((r) =&gt; setTimeout(r, 2));
+      running--;
+      if (id % 4 === 0) throw new Error(`item ${id} is broken`);
+      return id * 10;
+    };
+
+    const ids = Array.from({ length: 20 }, (_, i) =&gt; i + 1);
+    const report = await processAll(ids, work, 5);
+
+    expect(peak).toBe(5);
+    expect(report.done).toEqual(ids.filter((id) =&gt; id % 4 !== 0).map((id) =&gt; id * 10));
+    expect(report.failed).toEqual([
+      { id: 4, reason: "item 4 is broken" },
+      { id: 8, reason: "item 8 is broken" },
+      { id: 12, reason: "item 12 is broken" },
+      { id: 16, reason: "item 16 is broken" },
+      { id: 20, reason: "item 20 is broken" },
+    ]);
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/batch-limit.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/batch-limit.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="use-a-schema-from-another-library"><a class="header" href="#use-a-schema-from-another-library">Use a schema from another library</a></h1>
+<p>Standard Schema is a small shared interface that zod, valibot, arktype and others implement. <code>fromStandard</code> wraps any of them so the result comes back as a BetterJS <code>Result</code>. It works the other way too: every BetterJS validator is a Standard Schema, so tools that accept one (form libraries, routers) take it as is. The schema below is hand-written to show the shape without adding a dependency; a zod or valibot schema slots in the same way.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#fromStandard">fromStandard</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#number">number</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/validation/#StandardSchemaV1">StandardSchemaV1</a></li>
+</ul>
+<p><code>standard-schema.ts</code></p>
+<pre><code class="language-ts">import { fromStandard, number, type StandardSchemaV1 } from "@betterjs-dev/validation";
+
+// What another library hands you: anything with a "~standard" property.
+export const evenNumber: StandardSchemaV1&lt;unknown, number&gt; = {
+  "~standard": {
+    version: 1,
+    vendor: "example",
+    validate: (value) =&gt;
+      typeof value === "number" &amp;&amp; value % 2 === 0
+        ? { value }
+        : { issues: [{ message: "must be even", path: [] }] },
+  },
+};
+
+// In: any Standard Schema. Out: Promise&lt;Result&lt;number, ValidationError&gt;&gt;.
+const Even = fromStandard(evenNumber);
+export const parseEven = (value: unknown) =&gt; Even.safeParse(value);
+
+// Out: a BetterJS validator that any Standard Schema consumer accepts.
+export const port = number().refine(
+  (n) =&gt; Number.isInteger(n) &amp;&amp; n &gt;= 1 &amp;&amp; n &lt;= 65535,
+  "must be 1–65535",
+);
+</code></pre>
+<p><strong>The test that checks it standard-schema.test.ts</strong></p>
+<p><code>standard-schema.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { evenNumber, parseEven, port } from "./standard-schema.js";
+
+describe("Standard Schema both ways", () =&gt; {
+  it("runs a schema from another library through fromStandard", async () =&gt; {
+    expect(await parseEven(4)).toEqual({ ok: true, value: 4 });
+    const result = await parseEven(3);
+    expect(!result.ok &amp;&amp; result.error.issues).toEqual([{ message: "must be even", path: [] }]);
+  });
+
+  it("the other library's schema follows the spec", () =&gt; {
+    expect(evenNumber["~standard"].validate(2)).toEqual({ value: 2 });
+  });
+
+  it("a BetterJS validator is itself a Standard Schema", () =&gt; {
+    expect(port["~standard"].vendor).toBe("betterjs");
+    expect(port["~standard"].validate(8080)).toEqual({ value: 8080 });
+    expect(port["~standard"].validate(0)).toEqual({
+      issues: [{ message: "must be 1–65535", path: [] }],
+    });
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/standard-schema.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/standard-schema.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="group-and-total-records"><a class="header" href="#group-and-total-records">Group and total records</a></h1>
+<p>A report on raw rows: total per customer, biggest first, plus the single largest order and the grand total. Each step is one small function with a name that says what it does, instead of a <code>reduce</code> you have to read twice.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/collections/#groupBy">groupBy</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/collections/#maxBy">maxBy</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/collections/#sortBy">sortBy</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/collections/#sumBy">sumBy</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/utils/#typedEntries">typedEntries</a></li>
+</ul>
+<p><code>group-totals.ts</code></p>
+<pre><code class="language-ts">import { groupBy, maxBy, sortBy, sumBy } from "@betterjs-dev/collections";
+import { typedEntries } from "@betterjs-dev/utils";
+
+export interface Order {
+  customer: string;
+  total: number;
+}
+
+export function customerReport(orders: readonly Order[]) {
+  const byCustomer = groupBy(orders, (order) =&gt; order.customer);
+
+  const rows = typedEntries(byCustomer).map(([customer, list]) =&gt; ({
+    customer,
+    orders: list.length,
+    total: sumBy(list, (order) =&gt; order.total),
+  }));
+
+  return {
+    rows: sortBy(rows, (row) =&gt; -row.total), // biggest first
+    biggestOrder: maxBy(orders, (order) =&gt; order.total),
+    grandTotal: sumBy(orders, (order) =&gt; order.total),
+  };
+}
+</code></pre>
+<p><strong>The test that checks it group-totals.test.ts</strong></p>
+<p><code>group-totals.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { customerReport } from "./group-totals.js";
+
+const orders = [
+  { customer: "ada", total: 30 },
+  { customer: "bo", total: 5 },
+  { customer: "ada", total: 12 },
+  { customer: "cy", total: 50 },
+  { customer: "bo", total: 7 },
+];
+
+describe("customerReport", () =&gt; {
+  it("totals each customer, biggest first", () =&gt; {
+    expect(customerReport(orders)).toEqual({
+      rows: [
+        { customer: "cy", orders: 1, total: 50 },
+        { customer: "ada", orders: 2, total: 42 },
+        { customer: "bo", orders: 2, total: 12 },
+      ],
+      biggestOrder: { customer: "cy", total: 50 },
+      grandTotal: 104,
+    });
+  });
+
+  it("handles no orders", () =&gt; {
+    expect(customerReport([])).toEqual({ rows: [], biggestOrder: undefined, grandTotal: 0 });
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/group-totals.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/group-totals.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="update-nested-state-without-changing-the-original"><a class="header" href="#update-nested-state-without-changing-the-original">Update nested state without changing the original</a></h1>
+<p>UI state (React, Redux, signals) must be replaced, not edited, so the framework can see what changed. <code>setIn</code> and <code>updateIn</code> copy only the path they change and reuse every other branch, so unchanged parts keep their identity and skip re-rendering. <code>freezeDeep</code> makes the starting state throw on any accidental edit, and <code>DeepReadonly</code> makes such an edit a compile error before that.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/immutable/#freezeDeep">freezeDeep</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/immutable/#push">push</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/immutable/#setIn">setIn</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/immutable/#updateIn">updateIn</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/types/#DeepReadonly">DeepReadonly</a></li>
+</ul>
+<p><code>nested-state.ts</code></p>
+<pre><code class="language-ts">import { freezeDeep, push, setIn, updateIn } from "@betterjs-dev/immutable";
+import type { DeepReadonly } from "@betterjs-dev/types";
+
+export interface CartItem {
+  sku: string;
+  qty: number;
+}
+
+type Theme = "dark" | "light";
+
+export type State = DeepReadonly&lt;{
+  user: { name: string; settings: { theme: Theme } };
+  cart: { items: CartItem[] };
+}&gt;;
+
+export const initialState: State = freezeDeep({
+  user: { name: "Ada", settings: { theme: "dark" as Theme } },
+  cart: { items: [{ sku: "tee", qty: 2 }] },
+});
+
+export const setTheme = (state: State, theme: Theme): State =&gt;
+  setIn(state, ["user", "settings", "theme"], theme);
+
+export const addToCart = (state: State, item: CartItem): State =&gt;
+  updateIn(state, ["cart", "items"], (items) =&gt; push(items as readonly CartItem[], item));
+</code></pre>
+<p><strong>The test that checks it nested-state.test.ts</strong></p>
+<p><code>nested-state.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { addToCart, initialState, setTheme } from "./nested-state.js";
+
+describe("nested state updates", () =&gt; {
+  it("changes one nested value and leaves the original alone", () =&gt; {
+    const next = setTheme(initialState, "light");
+    expect(next.user.settings.theme).toBe("light");
+    expect(initialState.user.settings.theme).toBe("dark");
+  });
+
+  it("reuses every branch it did not touch", () =&gt; {
+    const next = setTheme(initialState, "light");
+    expect(next.cart).toBe(initialState.cart);
+  });
+
+  it("adds to a nested list without mutating it", () =&gt; {
+    const next = addToCart(initialState, { sku: "mug", qty: 1 });
+    expect(next.cart.items.map((i) =&gt; i.sku)).toEqual(["tee", "mug"]);
+    expect(initialState.cart.items).toHaveLength(1);
+  });
+
+  it("the starting state is frozen, so mutation throws", () =&gt; {
+    expect(() =&gt; {
+      (initialState.user.settings as { theme: string }).theme = "x";
+    }).toThrow(TypeError);
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/nested-state.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/nested-state.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="work-out-a-monthly-renewal-date"><a class="header" href="#work-out-a-monthly-renewal-date">Work out a monthly renewal date</a></h1>
+<p>A subscription renews on the same day each month. Adding one month at a time drifts (Jan 31 becomes Feb 28, then Mar 28), so this counts whole months from the start date instead. <code>parseIso</code> returns a <code>Result</code>, so a date it can’t read is a value to handle, not an <code>Invalid Date</code> that turns up three functions later.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/datetime/#addMonths">addMonths</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/datetime/#daysBetween">daysBetween</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/datetime/#formatDate">formatDate</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/datetime/#isWeekend">isWeekend</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/datetime/#parseIso">parseIso</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/datetime/#startOfDay">startOfDay</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#map">map</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/result/#Result">Result</a></li>
+</ul>
+<p><code>dates.ts</code></p>
+<pre><code class="language-ts">import {
+  addMonths,
+  daysBetween,
+  formatDate,
+  isWeekend,
+  parseIso,
+  startOfDay,
+} from "@betterjs-dev/datetime";
+import { map, type Result } from "@betterjs-dev/result";
+
+export function renewalNotice(startedAt: string, today = new Date()): Result&lt;string, Error&gt; {
+  return map(parseIso(startedAt), (start) =&gt; {
+    let months = 1;
+    let renewal = addMonths(start, months);
+    while (renewal &lt;= today) renewal = addMonths(start, ++months);
+
+    const days = daysBetween(startOfDay(today), startOfDay(renewal));
+    const weekend = isWeekend(renewal) ? " (a weekend)" : "";
+    return `Renews ${formatDate(renewal, "DD/MM/YYYY")}, in ${days} days${weekend}.`;
+  });
+}
+</code></pre>
+<p><strong>The test that checks it dates.test.ts</strong></p>
+<p><code>dates.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { renewalNotice } from "./dates.js";
+
+// Local times at noon, so the result is the same in every time zone.
+const today = new Date(2026, 0, 20, 12);
+
+describe("renewalNotice", () =&gt; {
+  it("describes the next renewal", () =&gt; {
+    expect(renewalNotice("2025-11-05T12:00:00", today)).toEqual({
+      ok: true,
+      value: "Renews 05/02/2026, in 16 days.",
+    });
+  });
+
+  it("notices a renewal that falls on a weekend", () =&gt; {
+    expect(renewalNotice("2025-12-07T12:00:00", today)).toEqual({
+      ok: true,
+      value: "Renews 07/02/2026, in 18 days (a weekend).",
+    });
+  });
+
+  it("rejects a date it cannot read", () =&gt; {
+    const result = renewalNotice("next tuesday", today);
+    expect(result.ok).toBe(false);
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/dates.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/dates.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="make-a-switch-fail-to-compile-when-a-case-is-missing"><a class="header" href="#make-a-switch-fail-to-compile-when-a-case-is-missing">Make a switch fail to compile when a case is missing</a></h1>
+<p>Add a new kind to a union and every <code>switch</code> over it should have to handle it. Ending the switch with <code>assertNever</code> makes that a compile error: if a kind is left unhandled, <code>shape</code> is no longer <code>never</code> in the default branch and the call doesn’t type-check. At runtime it throws, which catches bad data that slipped past the types (a newer API, a hand-edited file).</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/utils/#assertNever">assertNever</a></li>
+</ul>
+<p><code>exhaustive-switch.ts</code></p>
+<pre><code class="language-ts">import { assertNever } from "@betterjs-dev/utils";
+
+export type Shape =
+  | { kind: "square"; side: number }
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "circle"; radius: number };
+
+export function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "square":
+      return shape.side ** 2;
+    case "rect":
+      return shape.width * shape.height;
+    case "circle":
+      return Math.PI * shape.radius ** 2;
+    default:
+      // `shape` is `never` here; the cast only reads its kind for the message.
+      return assertNever(shape, `unknown shape: ${(shape as { kind: string }).kind}`);
+  }
+}
+</code></pre>
+<p><strong>The test that checks it exhaustive-switch.test.ts</strong></p>
+<p><code>exhaustive-switch.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { assertNever } from "@betterjs-dev/utils";
+import { area, type Shape } from "./exhaustive-switch.js";
+
+describe("area", () =&gt; {
+  it("handles every shape", () =&gt; {
+    expect(area({ kind: "square", side: 3 })).toBe(9);
+    expect(area({ kind: "rect", width: 2, height: 5 })).toBe(10);
+    expect(area({ kind: "circle", radius: 1 })).toBeCloseTo(Math.PI);
+  });
+
+  it("throws on a value the types ruled out (bad data at runtime)", () =&gt; {
+    expect(() =&gt; area({ kind: "hexagon" } as unknown as Shape)).toThrow(/hexagon/);
+  });
+
+  it("a missing case is a compile error", () =&gt; {
+    // This function forgets "circle": the @ts-expect-error below is what
+    // `pnpm typecheck` checks. If the switch were complete, it would fail.
+    function forgetful(shape: Shape): number {
+      switch (shape.kind) {
+        case "square":
+          return shape.side ** 2;
+        case "rect":
+          return shape.width * shape.height;
+        default:
+          // @ts-expect-error: Argument of type '{ kind: "circle" … }' is not assignable to 'never'
+          return assertNever(shape);
+      }
+    }
+    expect(forgetful({ kind: "square", side: 2 })).toBe(4);
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/exhaustive-switch.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/exhaustive-switch.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="typed-events"><a class="header" href="#typed-events">Typed events</a></h1>
+<p>Listeners get the exact event type, so <code>e.percent</code> is only reachable after checking <code>e.type === "progress"</code>, and a typo in an event name is a compile error rather than a listener that never fires. <code>on</code> returns its own unsubscribe function, so there is no handler reference to keep for later.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li><a href="https://betterjs.pages.dev/docs/api/core/#createEmitter">createEmitter</a></li>
+<li><a href="https://betterjs.pages.dev/docs/api/core/#Listener">Listener</a></li>
+</ul>
+<p><code>typed-events.ts</code></p>
+<pre><code class="language-ts">import { createEmitter, type Listener } from "@betterjs-dev/core";
+
+export type DownloadEvent =
+  { type: "progress"; file: string; percent: number } | { type: "done"; files: number };
+
+export function download(files: readonly string[]) {
+  const events = createEmitter&lt;DownloadEvent&gt;();
+
+  return {
+    on: (listener: Listener&lt;DownloadEvent&gt;) =&gt; events.on(listener),
+    once: (listener: Listener&lt;DownloadEvent&gt;) =&gt; events.once(listener),
+    start() {
+      files.forEach((file, i) =&gt; {
+        const percent = Math.round(((i + 1) / files.length) * 100);
+        events.emit({ type: "progress", file, percent });
+      });
+      events.emit({ type: "done", files: files.length });
+    },
+  };
+}
+</code></pre>
+<p><strong>The test that checks it typed-events.test.ts</strong></p>
+<p><code>typed-events.test.ts</code></p>
+<pre><code class="language-ts">import { describe, expect, it } from "vitest";
+import { download } from "./typed-events.js";
+
+describe("download", () =&gt; {
+  it("reports progress, then done, to typed listeners", () =&gt; {
+    const seen: string[] = [];
+    const events = download(["a.png", "b.png"]);
+    events.on((e) =&gt; {
+      if (e.type === "progress") seen.push(`${e.file} ${e.percent}%`);
+      else seen.push(`done ${e.files}`);
+    });
+    events.start();
+    expect(seen).toEqual(["a.png 50%", "b.png 100%", "done 2"]);
+  });
+
+  it("a once listener hears only the first event", () =&gt; {
+    const seen: string[] = [];
+    const events = download(["a.png", "b.png"]);
+    events.once((e) =&gt; seen.push(e.type));
+    events.start();
+    expect(seen).toEqual(["progress"]);
+  });
+
+  it("unsubscribing stops the events", () =&gt; {
+    const seen: string[] = [];
+    const events = download(["a.png", "b.png"]);
+    const stop = events.on((e) =&gt; seen.push(e.type));
+    stop();
+    events.start();
+    expect(seen).toEqual([]);
+  });
+});
+</code></pre>
+<p><a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/typed-events.ts">recipe source ↗</a> <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/typed-events.test.ts">test source ↗</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="migration-guides"><a class="header" href="#migration-guides">Migration guides</a></h1>
+<p><em>Switch one step at a time.</em></p>
+<p>Each guide shows the same code before and after, and the BetterJS side is tested in CI. You can stop at any step: old and new code work side by side.</p>
+<ul>
+<li><a href="#from-trycatch-to-result"><strong>From try/catch to Result</strong>Turn functions that throw into functions that return a <code>Result</code>, one at a time. Each step shows the same code both ways, and both versions are tested to give the same answers.</a></li>
+<li><a href="#from-zod-to-betterjs-validation"><strong>From zod to BetterJS validation</strong>Most zod schemas translate line by line, and the inferred types match. BetterJS is smaller and has fewer built-in checks, so this guide also says plainly when to stay with zod, or keep your zod schemas and switch the code around them first.</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="from-trycatch-to-result"><a class="header" href="#from-trycatch-to-result">From try/catch to Result</a></h1>
+<p>Turn functions that throw into functions that return a <code>Result</code>, one at a time. Each step shows the same code both ways, and both versions are tested to give the same answers.</p>
+<h2 id="a-function-that-throws"><a class="header" href="#a-function-that-throws">A function that throws</a></h2>
+<p>Start with one function. Instead of throwing, return <code>ok(value)</code> or <code>err(reason)</code>: the return type now says it can fail, and with what.</p>
+<p><code>tryCatch</code> wraps code that may throw (here <code>JSON.parse</code>), and <code>andThen</code> runs the next check only on the ok track.</p>
+<p><code>1-throwing-function.before.ts</code> · tested: same results as the Result version · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/try-catch/1-throwing-function.before.ts">source ↗</a></p>
+<pre><code class="language-ts">export type Config = { port: number };
+
+export function parseConfig(text: string): Config {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("config is not valid JSON");
+  }
+  const port = (data as { port?: unknown }).port;
+  if (typeof port !== "number" || !Number.isInteger(port) || port &lt; 1 || port &gt; 65535) {
+    throw new Error("port must be a whole number from 1 to 65535");
+  }
+  return { port };
+}
+</code></pre>
+<p><code>1-throwing-function.after.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/try-catch/1-throwing-function.after.ts">source ↗</a></p>
+<pre><code class="language-ts">import { andThen, err, mapErr, ok, tryCatch, type Result } from "@betterjs-dev/result";
+
+export type Config = { port: number };
+
+export function parseConfig(text: string): Result&lt;Config, string&gt; {
+  const data = mapErr(
+    tryCatch(() =&gt; JSON.parse(text) as unknown),
+    () =&gt; "config is not valid JSON",
+  );
+  return andThen(data, (value) =&gt; {
+    const port = (value as { port?: unknown }).port;
+    if (typeof port !== "number" || !Number.isInteger(port) || port &lt; 1 || port &gt; 65535) {
+      return err("port must be a whole number from 1 to 65535");
+    }
+    return ok({ port });
+  });
+}
+</code></pre>
+<h2 id="its-callers"><a class="header" href="#its-callers">Its callers</a></h2>
+<p>Callers stop guessing. With try/catch the caught value is <code>unknown</code>; with <code>match</code> both cases are required, and the error is the type the function promised.</p>
+<p><code>2-callers.before.ts</code> · tested: same results as the Result version · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/try-catch/2-callers.before.ts">source ↗</a></p>
+<pre><code class="language-ts">import { parseConfig } from "./1-throwing-function.before.js";
+
+export function describeConfig(text: string): string {
+  try {
+    const config = parseConfig(text);
+    return `listening on ${config.port}`;
+  } catch (error) {
+    // `error` is unknown: it could be anything that was thrown.
+    return `not starting: ${(error as Error).message}`;
+  }
+}
+</code></pre>
+<p><code>2-callers.after.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/try-catch/2-callers.after.ts">source ↗</a></p>
+<pre><code class="language-ts">import { match } from "@betterjs-dev/result";
+import { parseConfig } from "./1-throwing-function.after.js";
+
+export function describeConfig(text: string): string {
+  return match(parseConfig(text), {
+    ok: (config) =&gt; `listening on ${config.port}`,
+    err: (message) =&gt; `not starting: ${message}`, // message is a string
+  });
+}
+</code></pre>
+<h2 id="async-code-retries-and-timeouts"><a class="header" href="#async-code-retries-and-timeouts">Async code: retries and timeouts</a></h2>
+<p>A hand-written retry loop with a timeout needs a counter, a timer, a <code>finally</code> and a re-throw. <code>safeRetry</code> and <code>withTimeout</code> do the same in one line and hand back a <code>Result</code> instead of rejecting.</p>
+<p><code>3-async.before.ts</code> · tested: same results as the Result version · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/try-catch/3-async.before.ts">source ↗</a></p>
+<pre><code class="language-ts">export async function loadName(
+  load: () =&gt; Promise&lt;string&gt;,
+  { timeoutMs = 2000 } = {},
+): Promise&lt;string&gt; {
+  let lastError: unknown;
+  for (let attempt = 1; attempt &lt;= 3; attempt++) {
+    let timer: ReturnType&lt;typeof setTimeout&gt; | undefined;
+    try {
+      const timeout = new Promise&lt;never&gt;((_, reject) =&gt; {
+        timer = setTimeout(() =&gt; reject(new Error(`timed out after ${timeoutMs}ms`)), timeoutMs);
+      });
+      return await Promise.race([load(), timeout]);
+    } catch (error) {
+      lastError = error;
+      if (attempt &lt; 3) await new Promise((r) =&gt; setTimeout(r, 10 * 2 ** (attempt - 1)));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastError;
+}
+</code></pre>
+<p><code>3-async.after.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/try-catch/3-async.after.ts">source ↗</a></p>
+<pre><code class="language-ts">import { withTimeout, safeRetry } from "@betterjs-dev/async";
+
+// Each attempt gets its own time limit; three attempts, waiting 10 ms then 20 ms.
+export const loadName = (load: () =&gt; Promise&lt;string&gt;, { timeoutMs = 2000 } = {}) =&gt;
+  safeRetry(() =&gt; withTimeout(load(), timeoutMs), { attempts: 3, delay: 10 });
+</code></pre>
+<h2 id="many-items"><a class="header" href="#many-items">Many items</a></h2>
+<p>When each item can fail, keep the good ones and collect every problem, without one bad item ending the loop. Or use <code>all</code> to get every value, or the first problem.</p>
+<p><code>4-many-items.before.ts</code> · tested: same results as the Result version · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/try-catch/4-many-items.before.ts">source ↗</a></p>
+<pre><code class="language-ts">import { parseConfig } from "./1-throwing-function.before.js";
+
+export function parseAll(texts: readonly string[]) {
+  const ports: number[] = [];
+  const problems: string[] = [];
+  texts.forEach((text, i) =&gt; {
+    try {
+      ports.push(parseConfig(text).port);
+    } catch (error) {
+      problems.push(`#${i + 1}: ${(error as Error).message}`);
+    }
+  });
+  return { ports, problems };
+}
+</code></pre>
+<p><code>4-many-items.after.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/try-catch/4-many-items.after.ts">source ↗</a></p>
+<pre><code class="language-ts">import { all } from "@betterjs-dev/result";
+import { parseConfig } from "./1-throwing-function.after.js";
+
+export function parseAll(texts: readonly string[]) {
+  const ports: number[] = [];
+  const problems: string[] = [];
+  texts.map(parseConfig).forEach((result, i) =&gt; {
+    if (result.ok) ports.push(result.value.port);
+    else problems.push(`#${i + 1}: ${result.error}`);
+  });
+  return { ports, problems };
+}
+
+/** All configs, or the first problem. */
+export const parseAllOrNothing = (texts: readonly string[]) =&gt; all(texts.map(parseConfig));
+</code></pre>
+<h2 id="where-throw-still-belongs"><a class="header" href="#where-throw-still-belongs">Where throw still belongs</a></h2>
+<ul>
+<li>Bugs, not outcomes: a broken invariant should crash loudly. Use <code>invariant</code> or <code>assertNever</code> from utils.</li>
+<li>At the edge of your program, where a framework expects a throw or a rejected promise: <code>unwrap</code> or <code>expect</code> there, once.</li>
+<li>Code you don’t own still throws. Wrap it with <code>tryCatch</code> or <code>fromPromise</code> where it enters your code.</li>
+<li>You don’t have to convert everything at once: a function that returns a <code>Result</code> and one that throws can call each other.</li>
+</ul>
+<p>Next: the <a href="#recipes">recipes</a>, the <a href="https://betterjs.pages.dev/docs/api/">API reference</a>, or <a href="https://betterjs.pages.dev/play/">try it in the playground</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="from-zod-to-betterjs-validation"><a class="header" href="#from-zod-to-betterjs-validation">From zod to BetterJS validation</a></h1>
+<p>Most zod schemas translate line by line, and the inferred types match. BetterJS is smaller and has fewer built-in checks, so this guide also says plainly when to stay with zod, or keep your zod schemas and switch the code around them first.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>zod</th><th>BetterJS</th><th>Note</th></tr>
+</thead>
+<tbody>
+<tr><td><code>z.string()</code>, <code>z.number()</code>, <code>z.boolean()</code></td><td><code>string()</code>, <code>number()</code>, <code>boolean()</code></td><td></td></tr>
+<tr><td><code>z.literal("a")</code>, <code>z.array(s)</code></td><td><code>literal("a")</code>, <code>array(s)</code></td><td></td></tr>
+<tr><td><code>z.object({ … })</code>, <code>z.union([a, b])</code></td><td><code>object({ … })</code>, <code>union([a, b])</code></td><td></td></tr>
+<tr><td><code>.optional()</code>, <code>.nullable()</code></td><td><code>.optional()</code>, <code>.nullable()</code></td><td></td></tr>
+<tr><td><code>.refine(fn, …)</code>, <code>.transform(fn)</code></td><td><code>.refine(fn, message)</code>, <code>.transform(fn)</code></td><td>refine takes a message string</td></tr>
+<tr><td><code>z.infer&lt;typeof S&gt;</code></td><td><code>Infer&lt;typeof S&gt;</code></td><td></td></tr>
+<tr><td><code>S.parse(x)</code> throws <code>ZodError</code></td><td><code>S.parse(x)</code> throws <code>ValidationError</code></td><td></td></tr>
+<tr><td><code>S.safeParse(x)</code>: <code>success</code>, <code>data</code>, <code>error</code></td><td><code>S.safeParse(x)</code>: <code>ok</code>, <code>value</code>, <code>error</code></td><td>a BetterJS <code>Result</code></td></tr>
+<tr><td><code>error.issues</code>: <code>code</code>, <code>path</code>, <code>message</code></td><td><code>error.issues</code>: <code>path</code>, <code>message</code></td><td>no issue codes</td></tr>
+<tr><td><code>z.enum(["a", "b"])</code></td><td><code>union([literal("a"), literal("b")])</code></td><td></td></tr>
+<tr><td><code>z.email()</code>, <code>.min(n)</code>, <code>.max(n)</code></td><td><code>.refine(…)</code></td><td>no built-in formats</td></tr>
+<tr><td><code>z.coerce.number()</code></td><td><code>unknown().transform(Number)</code></td><td></td></tr>
+<tr><td><code>z.record</code>, <code>z.tuple</code>, <code>z.date</code>, …</td><td>not built in</td><td>use <code>unknown().refine(…)</code>, or stay with zod</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="schemas"><a class="header" href="#schemas">Schemas</a></h2>
+<p>Swap <code>z.</code> for plain imports. The object, optional and nullable fields infer the same type.</p>
+<p><code>with-zod.ts</code> · from zod’s docs · not run by our CI</p>
+<pre><code class="language-ts">import * as z from "zod";
+
+export const User = z.object({
+  name: z.string(),
+  age: z.number().optional(),
+  tags: z.array(z.string()),
+  nickname: z.string().nullable(),
+});
+
+export type UserT = z.infer&lt;typeof User&gt;;
+</code></pre>
+<p><code>1-schema.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/zod/1-schema.ts">source ↗</a></p>
+<pre><code class="language-ts">import { array, number, object, string, type Infer } from "@betterjs-dev/validation";
+
+export const User = object({
+  name: string(),
+  age: number().optional(),
+  tags: array(string()),
+  nickname: string().nullable(),
+});
+
+export type UserT = Infer&lt;typeof User&gt;;
+</code></pre>
+<h2 id="parse-and-safeparse"><a class="header" href="#parse-and-safeparse">parse and safeParse</a></h2>
+<p><code>safeParse</code> returns a <code>Result</code>: check <code>ok</code> instead of <code>success</code>, read <code>value</code> instead of <code>data</code>. Because it’s the same <code>Result</code> as every other BetterJS package, it chains with <code>map</code>, <code>andThen</code> and <code>match</code>.</p>
+<p><code>with-zod.ts</code> · from zod’s docs · not run by our CI</p>
+<pre><code class="language-ts">import { User } from "./schema";
+
+export function signUp(input: unknown): string {
+  const result = User.safeParse(input);
+  if (!result.success) return `could not sign up: ${result.error.issues.length} problems`;
+  return `welcome, ${result.data.name}`;
+}
+</code></pre>
+<p><code>2-parse.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/zod/2-parse.ts">source ↗</a></p>
+<pre><code class="language-ts">import { User } from "./1-schema.js";
+
+export function signUp(input: unknown): string {
+  const result = User.safeParse(input);
+  if (!result.ok) return `could not sign up: ${result.error.issues.length} problems`;
+  return `welcome, ${result.value.name}`;
+}
+</code></pre>
+<h2 id="errors-2"><a class="header" href="#errors-2">Errors</a></h2>
+<p>Issues have the same <code>path</code> and <code>message</code>, and every problem is reported, not only the first. There are no issue codes, and messages are English only.</p>
+<p><code>with-zod.ts</code> · from zod’s docs · not run by our CI</p>
+<pre><code class="language-ts">import { User } from "./schema";
+
+export function fieldErrors(input: unknown): Record&lt;string, string&gt; {
+  const result = User.safeParse(input);
+  if (result.success) return {};
+  return Object.fromEntries(
+    result.error.issues.map((issue) =&gt; [issue.path.join("."), issue.message]),
+  );
+}
+</code></pre>
+<p><code>3-errors.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/zod/3-errors.ts">source ↗</a></p>
+<pre><code class="language-ts">import { User } from "./1-schema.js";
+
+/** One message per field, keyed by its path ("tags.1"), for a form. */
+export function fieldErrors(input: unknown): Record&lt;string, string&gt; {
+  const result = User.safeParse(input);
+  if (result.ok) return {};
+  return Object.fromEntries(
+    result.error.issues.map((issue) =&gt; [issue.path.join("."), issue.message]),
+  );
+}
+</code></pre>
+<h2 id="pieces-zod-has-built-in"><a class="header" href="#pieces-zod-has-built-in">Pieces zod has built in</a></h2>
+<p>zod ships string formats, length checks, enums and coercion. In BetterJS you write them with <code>refine</code>, <code>union</code> and <code>transform</code>. That’s a few lines each, but they’re yours to write and test.</p>
+<p><code>with-zod.ts</code> · from zod’s docs · not run by our CI</p>
+<pre><code class="language-ts">import * as z from "zod";
+
+export const Email = z.email();
+export const Username = z.string().min(3);
+export const Plan = z.enum(["free", "pro"]);
+export const Port = z.coerce.number().int();
+</code></pre>
+<p><code>4-missing-pieces.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/zod/4-missing-pieces.ts">source ↗</a></p>
+<pre><code class="language-ts">import { literal, string, union, unknown } from "@betterjs-dev/validation";
+
+// z.email()
+export const Email = string().refine(
+  (s) =&gt; /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s),
+  "not an email address",
+);
+
+// z.string().min(3)
+export const Username = string().refine((s) =&gt; s.length &gt;= 3, "at least 3 characters");
+
+// z.enum(["free", "pro"])
+export const Plan = union([literal("free"), literal("pro")]);
+
+// z.coerce.number().int()
+export const Port = unknown()
+  .transform((v) =&gt; Number(v))
+  .refine(Number.isInteger, "expected a whole number");
+</code></pre>
+<h2 id="keep-your-zod-schemas-while-you-switch"><a class="header" href="#keep-your-zod-schemas-while-you-switch">Keep your zod schemas while you switch</a></h2>
+<p>You don’t have to rewrite every schema first. zod 4 implements Standard Schema, and <code>fromStandard</code> turns any Standard Schema into a BetterJS validator that returns a <code>Result</code>. Switch the code around a schema now; rewrite the schema later, or never.</p>
+<p>It works the other way too: BetterJS schemas are Standard Schemas, so libraries that accept Standard Schema (standardschema.dev lists them) take them as they are.</p>
+<p><code>with-zod.ts</code> · from zod’s docs · not run by our CI</p>
+<pre><code class="language-ts">import { Order } from "./schemas"; // a zod schema
+
+export const checkOrder = (input: unknown) =&gt; Order.safeParse(input);
+</code></pre>
+<p><code>5-gradual.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/migrate/zod/5-gradual.ts">source ↗</a></p>
+<pre><code class="language-ts">import { fromStandard, type StandardSchemaV1 } from "@betterjs-dev/validation";
+
+// Wrap a schema you already have (zod 4, valibot, arktype…) and get the
+// same Result as a BetterJS schema, so the rest of your code can switch first.
+export const checkOrder = &lt;T&gt;(schema: StandardSchemaV1&lt;unknown, T&gt;, input: unknown) =&gt;
+  fromStandard(schema).safeParse(input);
+</code></pre>
+<h2 id="stay-with-zod-if"><a class="header" href="#stay-with-zod-if">Stay with zod if</a></h2>
+<ul>
+<li>Your schemas lean on many built-in formats and checks (emails, URLs, UUIDs, lengths, ranges): writing them all with <code>refine</code> is work zod has already done.</li>
+<li>You validate with async checks, like a database lookup: zod supports async refinements through <code>parseAsync</code>.</li>
+<li>You need custom or translated error messages: zod has an <code>error</code> option per schema and per parse, and built-in locales.</li>
+<li>A library you use needs zod itself, not just a Standard Schema.</li>
+<li>You have many large schemas and they work: wrap them with <code>fromStandard</code> (step 5) instead of rewriting.</li>
+</ul>
+<p><strong>What zod’s docs say 8 sources</strong></p>
+<ul>
+<li><code>safeParse</code> returns an object with <code>success</code>, and either <code>data</code> or <code>error</code> (a <code>ZodError</code>). <a href="https://zod.dev/basics">source ↗</a></li>
+<li><code>parse</code> throws a <code>ZodError</code> whose <code>issues</code> each have <code>code</code>, <code>path</code> and <code>message</code>. <a href="https://zod.dev/basics">source ↗</a></li>
+<li>String formats such as <code>z.email()</code> are built in. <a href="https://zod.dev/api#emails">source ↗</a></li>
+<li><code>z.enum</code> takes a list of allowed strings. <a href="https://zod.dev/api#enums">source ↗</a></li>
+<li><code>z.coerce.number()</code> converts the input before checking it. <a href="https://zod.dev/api#coercion">source ↗</a></li>
+<li>Refinements can be async; then you must parse with <code>parseAsync</code>. <a href="https://zod.dev/api#refinements">source ↗</a></li>
+<li>Error messages can be customized per schema and per parse, and zod ships locales. <a href="https://zod.dev/error-customization">source ↗</a></li>
+<li>zod implements the Standard Schema interface. <a href="https://standardschema.dev">source ↗</a></li>
+</ul>
+<p>Checked against zod’s docs on 2026-12-19. See also the <a href="#choosing-betterjs">comparison with zod and valibot</a>.</p>
+<p>Next: the <a href="#recipes">recipes</a>, the <a href="https://betterjs.pages.dev/docs/api/">API reference</a>, or <a href="https://betterjs.pages.dev/play/">try it in the playground</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="choosing-betterjs"><a class="header" href="#choosing-betterjs">Choosing BetterJS</a></h1>
+<p><em>When to use BetterJS. And when not to.</em></p>
+<p>BetterJS is small packages that share one <code>Result</code> type. The libraries below go deeper in their own area, and often that’s what you need. Each section does the same task both ways and says plainly when to pick the other one.</p>
+<p>The BetterJS code is tested in CI. The other code follows each library’s own docs and is not run by our CI. Sizes are each project’s own figures, measured in different ways, so compare them loosely. Checked against their docs on 2026-12-19; if something has changed, <a href="https://github.com/cybercoretech/BetterJS/issues">open an issue ↗</a>.</p>
+<p>Switching? Step-by-step guides: <a href="#from-trycatch-to-result">from try/catch</a> and <a href="#from-zod-to-betterjs-validation">from zod</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>You need</th><th>BetterJS</th><th>Often picked instead</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#parse-a-port-number-then-describe-it">ok / err instead of throw</a></td><td><a href="https://betterjs.pages.dev/docs/api/result/">result</a> (0.4 KB)</td><td>neverthrow</td></tr>
+<tr><td><a href="#check-a-user-object-and-list-every-problem">runtime shape checks</a></td><td><a href="https://betterjs.pages.dev/docs/api/validation/">validation</a> (1.2 KB)</td><td>zod, valibot</td></tr>
+<tr><td><a href="#retry-a-flaky-call-and-fetch-many-urls-5-at-a-time">retry · timeout · limits</a></td><td><a href="https://betterjs.pages.dev/docs/api/async/">async</a> (1.1 KB)</td><td>p-retry + p-limit</td></tr>
+<tr><td><a href="#total-each-customers-orders-biggest-first">group · partition · sort</a></td><td><a href="https://betterjs.pages.dev/docs/api/collections/">collections</a> (0.7 KB)</td><td>remeda</td></tr>
+<tr><td><a href="#format-a-date-and-count-the-days-until-it">local-time date math</a></td><td><a href="https://betterjs.pages.dev/docs/api/datetime/">datetime</a> (0.8 KB)</td><td>date-fns</td></tr>
+<tr><td><a href="#change-one-nested-value-without-touching-the-original">structural-sharing updates</a></td><td><a href="https://betterjs.pages.dev/docs/api/immutable/">immutable</a> (0.6 KB)</td><td>immer</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="parse-a-port-number-then-describe-it"><a class="header" href="#parse-a-port-number-then-describe-it">Parse a port number, then describe it</a></h2>
+<p><code>betterjs-result.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/compare/result.ts">source ↗</a></p>
+<pre><code class="language-ts">import { err, map, match, ok, type Result } from "@betterjs-dev/result";
+
+export function parsePort(text: string): Result&lt;number, string&gt; {
+  const n = Number(text);
+  return Number.isInteger(n) &amp;&amp; n &gt;= 1 &amp;&amp; n &lt;= 65535 ? ok(n) : err(`not a port: ${text}`);
+}
+
+export const nextPort = (text: string) =&gt;
+  match(
+    map(parsePort(text), (port) =&gt; port + 1),
+    {
+      ok: (next) =&gt; `next port is ${next}`,
+      err: (message) =&gt; message,
+    },
+  );
+</code></pre>
+<p><code>neverthrow.ts</code> · from their docs · not run by our CI</p>
+<pre><code class="language-ts">import { err, ok, type Result } from "neverthrow";
+
+export function parsePort(text: string): Result&lt;number, string&gt; {
+  const n = Number(text);
+  return Number.isInteger(n) &amp;&amp; n &gt;= 1 &amp;&amp; n &lt;= 65535 ? ok(n) : err(`not a port: ${text}`);
+}
+
+export const nextPort = (text: string) =&gt;
+  parsePort(text)
+    .map((port) =&gt; port + 1)
+    .match(
+      (next) =&gt; `next port is ${next}`,
+      (message) =&gt; message,
+    );
+</code></pre>
+<h3 id="pick-betterjs-result-if"><a class="header" href="#pick-betterjs-result-if">Pick BetterJS result if</a></h3>
+<ul>
+<li>Results are plain <code>{ ok, value }</code> objects: they survive <code>JSON.stringify</code>, <code>postMessage</code> and <code>structuredClone</code> as they are.</li>
+<li>You want the same Result type across validation, dates and async helpers.</li>
+</ul>
+<p>whole package: 0.4 KB gzipped</p>
+<h3 id="pick-neverthrow-if"><a class="header" href="#pick-neverthrow-if">Pick neverthrow if</a></h3>
+<ul>
+<li>You prefer method chaining to nested function calls.</li>
+<li>You chain many async steps: <code>ResultAsync</code> reads better than awaiting each <code>Promise&lt;Result&gt;</code>.</li>
+<li>You need to collect every error from a list (BetterJS <code>all</code> returns the first).</li>
+</ul>
+<p><strong>What their docs say 3 sources</strong></p>
+<ul>
+<li>Results are classes: you chain <code>.map</code>, <code>.andThen</code> and <code>.match</code> on the value itself. <a href="https://github.com/supermacro/neverthrow#readme">source ↗</a></li>
+<li><code>ResultAsync</code> wraps a promise of a Result, so async steps chain the same way. <a href="https://github.com/supermacro/neverthrow#readme">source ↗</a></li>
+<li><code>combine</code> stops at the first error; <code>combineWithAllErrors</code> collects every error. <a href="https://github.com/supermacro/neverthrow#readme">source ↗</a></li>
+</ul>
+<h2 id="check-a-user-object-and-list-every-problem"><a class="header" href="#check-a-user-object-and-list-every-problem">Check a user object and list every problem</a></h2>
+<p><code>betterjs-validation.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/compare/validation.ts">source ↗</a></p>
+<pre><code class="language-ts">import { number, object, string } from "@betterjs-dev/validation";
+
+const User = object({
+  name: string(),
+  age: number().refine((n) =&gt; n &gt;= 0, "must be 0 or more"),
+});
+
+export function checkUser(input: unknown) {
+  const result = User.safeParse(input);
+  return result.ok ? `hello ${result.value.name}` : result.error.issues.map((i) =&gt; i.message);
+}
+</code></pre>
+<p><code>zod.ts</code> · from their docs · not run by our CI</p>
+<pre><code class="language-ts">import * as z from "zod";
+
+const User = z.object({ name: z.string(), age: z.number().min(0) });
+
+export function checkUser(input: unknown) {
+  const result = User.safeParse(input);
+  return result.success ? `hello ${result.data.name}` : result.error.issues.map((i) =&gt; i.message);
+}
+</code></pre>
+<p><code>valibot.ts</code> · from their docs · not run by our CI</p>
+<pre><code class="language-ts">import * as v from "valibot";
+
+const User = v.object({ name: v.string(), age: v.pipe(v.number(), v.minValue(0)) });
+
+export function checkUser(input: unknown) {
+  const result = v.safeParse(User, input);
+  return result.success ? `hello ${result.output.name}` : result.issues.map((i) =&gt; i.message);
+}
+</code></pre>
+<h3 id="pick-betterjs-validation-if"><a class="header" href="#pick-betterjs-validation-if">Pick BetterJS validation if</a></h3>
+<ul>
+<li>You want validation that returns the same <code>Result</code> as the rest of your code.</li>
+<li>A small, fixed set of validators is enough: strings, numbers, booleans, literals, arrays, objects, unions, plus <code>refine</code> and <code>transform</code>.</li>
+</ul>
+<p>whole package: 1.2 KB gzipped</p>
+<h3 id="pick-zod--valibot-if"><a class="header" href="#pick-zod--valibot-if">Pick zod / valibot if</a></h3>
+<ul>
+<li>You need built-in formats (email, URL, UUID, dates), error-message i18n or JSON Schema output.</li>
+<li>You want a large ecosystem of form and router integrations built around that library.</li>
+<li>Both implement Standard Schema, so you can mix them: <code>fromStandard</code> runs a zod or valibot schema and returns a Result (recipe 05).</li>
+</ul>
+<p><strong>What their docs say 4 sources</strong></p>
+<ul>
+<li>Every Zod 4 schema implements Standard Schema (vendor <code>zod</code>, version 1). <a href="https://github.com/colinhacks/zod/blob/main/packages/zod/src/v4/core/schemas.ts">source ↗</a></li>
+<li>Zod’s own figures for a four-key object schema: 24.1 KB with <code>zod</code>, 4.6 KB with Zod Mini. <a href="https://github.com/colinhacks/zod/blob/main/packages/docs/content/compile.mdx">source ↗</a></li>
+<li>Valibot’s own figure for a login form schema: 1.4 kB, thanks to tree shaking. <a href="https://valibot.dev/guides/comparison/">source ↗</a></li>
+<li>Valibot schemas work through the Standard Schema interface too. <a href="https://valibot.dev/guides/integrate-valibot/">source ↗</a></li>
+</ul>
+<h2 id="retry-a-flaky-call-and-fetch-many-urls-5-at-a-time"><a class="header" href="#retry-a-flaky-call-and-fetch-many-urls-5-at-a-time">Retry a flaky call, and fetch many URLs 5 at a time</a></h2>
+<p><code>betterjs-async.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/compare/async.ts">source ↗</a></p>
+<pre><code class="language-ts">import { mapLimit, safeRetry } from "@betterjs-dev/async";
+
+// 3 attempts in total, waiting 200 ms, then 400 ms. Never rejects: returns a Result.
+export const getWithRetry = (load: () =&gt; Promise&lt;string&gt;) =&gt;
+  safeRetry(load, { attempts: 3, delay: 200 });
+
+// At most 5 at once, results in input order. Rejects on the first failure.
+export const loadAll = (urls: readonly string[], load: (url: string) =&gt; Promise&lt;string&gt;) =&gt;
+  mapLimit(urls, 5, load);
+</code></pre>
+<p><code>p-retry-p-limit.ts</code> · from their docs · not run by our CI</p>
+<pre><code class="language-ts">import pRetry from "p-retry";
+import pLimit from "p-limit";
+
+// `retries` counts the retries after the first try: 2 retries = 3 attempts.
+// Waits 200 ms, then 400 ms. Rejects after the last failure.
+export const getWithRetry = (load: () =&gt; Promise&lt;string&gt;) =&gt;
+  pRetry(load, { retries: 2, minTimeout: 200 });
+
+const limit = pLimit(5);
+
+// Like Promise.all with at most 5 running: rejects on the first failure.
+export const loadAll = (urls: readonly string[], load: (url: string) =&gt; Promise&lt;string&gt;) =&gt;
+  limit.map(urls, load);
+</code></pre>
+<h3 id="pick-betterjs-async-if"><a class="header" href="#pick-betterjs-async-if">Pick BetterJS async if</a></h3>
+<ul>
+<li>You want a per-attempt deadline: <code>withTimeout</code> inside <code>retry</code> (recipe 03).</li>
+<li>You want failures as values: <code>safeRetry</code>, <code>safeMapLimit</code> and <code>safeWithTimeout</code> return a Result and never reject.</li>
+<li>Defaults sized for UI and API calls: 3 attempts, 100 ms first delay, 5 s cap.</li>
+</ul>
+<p>whole package: 1.1 KB gzipped</p>
+<h3 id="pick-p-retry--p-limit-if"><a class="header" href="#pick-p-retry--p-limit-if">Pick p-retry + p-limit if</a></h3>
+<ul>
+<li>You need jitter or a total retry-time budget.</li>
+<li>You need to inspect or clear the queue of a long-lived limiter.</li>
+</ul>
+<p><strong>What their docs say 4 sources</strong></p>
+<ul>
+<li>p-retry defaults: 10 retries, 1000 ms before the first retry, factor 2. <a href="https://github.com/sindresorhus/p-retry#options">source ↗</a></li>
+<li>p-retry has random jitter (<code>randomize</code>), a total time budget (<code>maxRetryTime</code>) and an <code>onFailedAttempt</code> hook. <a href="https://github.com/sindresorhus/p-retry#options">source ↗</a></li>
+<li>p-retry’s options have no per-attempt timeout; a hung attempt is not interrupted. <a href="https://github.com/sindresorhus/p-retry#options">source ↗</a></li>
+<li>p-limit exposes <code>activeCount</code>, <code>pendingCount</code> and <code>clearQueue</code>, and <code>limit.map</code> behaves like <code>Promise.all</code>. <a href="https://github.com/sindresorhus/p-limit#readme">source ↗</a></li>
+</ul>
+<h2 id="total-each-customers-orders-biggest-first"><a class="header" href="#total-each-customers-orders-biggest-first">Total each customer’s orders, biggest first</a></h2>
+<p><code>betterjs-collections.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/compare/collections.ts">source ↗</a></p>
+<pre><code class="language-ts">import { groupBy, sortBy, sumBy } from "@betterjs-dev/collections";
+import { typedEntries } from "@betterjs-dev/utils";
+
+export interface Order {
+  customer: string;
+  total: number;
+}
+
+export function totals(orders: readonly Order[]) {
+  const groups = groupBy(orders, (o) =&gt; o.customer);
+  const rows = typedEntries(groups).map(
+    ([customer, list]) =&gt; [customer, sumBy(list, (o) =&gt; o.total)] as const,
+  );
+  return sortBy(rows, ([, total]) =&gt; -total); // biggest first
+}
+</code></pre>
+<p><code>remeda.ts</code> · from their docs · not run by our CI</p>
+<pre><code class="language-ts">import * as R from "remeda";
+
+export const totals = (orders: readonly { customer: string; total: number }[]) =&gt;
+  R.pipe(
+    orders,
+    R.groupBy((o) =&gt; o.customer),
+    R.mapValues((list) =&gt; R.sum(list.map((o) =&gt; o.total))),
+    R.entries(),
+    R.sortBy([([, total]) =&gt; total, "desc"]),
+  );
+</code></pre>
+<h3 id="pick-betterjs-collections-if"><a class="header" href="#pick-betterjs-collections-if">Pick BetterJS collections if</a></h3>
+<ul>
+<li>You want a dozen array helpers with one plain call style, and nothing to learn about pipes.</li>
+</ul>
+<p>whole package: 0.7 KB gzipped</p>
+<h3 id="pick-remeda-if"><a class="header" href="#pick-remeda-if">Pick remeda if</a></h3>
+<ul>
+<li>You want object, string and number helpers as well, in one library.</li>
+<li>You like pipelines, or need lazy evaluation over large arrays.</li>
+<li>You sort by several keys (BetterJS <code>sortBy</code> takes one).</li>
+</ul>
+<p><strong>What their docs say 3 sources</strong></p>
+<ul>
+<li>Every function works data-first, <code>fn(data, …)</code>, or data-last inside <code>pipe</code>. <a href="https://github.com/remeda/remeda#readme">source ↗</a></li>
+<li><code>pipe</code> evaluates lazily where it can: <code>take(3)</code> stops after three items. <a href="https://github.com/remeda/remeda#readme">source ↗</a></li>
+<li><code>sortBy</code> takes several criteria, each optionally <code>"desc"</code>. <a href="https://github.com/remeda/remeda#readme">source ↗</a></li>
+</ul>
+<h2 id="format-a-date-and-count-the-days-until-it"><a class="header" href="#format-a-date-and-count-the-days-until-it">Format a date and count the days until it</a></h2>
+<p><code>betterjs-datetime.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/compare/datetime.ts">source ↗</a></p>
+<pre><code class="language-ts">import { daysBetween, formatDate, parseIso, startOfDay } from "@betterjs-dev/datetime";
+import { map } from "@betterjs-dev/result";
+
+// parseIso returns a Result: a string it can't read is an err, not an Invalid Date.
+export const countdown = (iso: string, today: Date) =&gt;
+  map(parseIso(iso), (date) =&gt; {
+    const days = daysBetween(startOfDay(today), startOfDay(date));
+    return `${formatDate(date, "DD/MM/YYYY")} is in ${days} days`;
+  });
+</code></pre>
+<p><code>date-fns.ts</code> · from their docs · not run by our CI</p>
+<pre><code class="language-ts">import { differenceInCalendarDays, format, isValid, parseISO } from "date-fns";
+
+export function countdown(iso: string, today: Date) {
+  const date = parseISO(iso);
+  if (!isValid(date)) return undefined; // parseISO returns an Invalid Date, it doesn't throw
+  // Unicode tokens: dd/MM/yyyy. "DD" and "YYYY" mean day-of-year and week-year.
+  return `${format(date, "dd/MM/yyyy")} is in ${differenceInCalendarDays(date, today)} days`;
+}
+</code></pre>
+<h3 id="pick-betterjs-datetime-if"><a class="header" href="#pick-betterjs-datetime-if">Pick BetterJS datetime if</a></h3>
+<ul>
+<li>Local dates are all you handle, and you want a bad date string to be an <code>err</code>, not an Invalid Date that turns up later.</li>
+<li>Thirteen functions are enough: parse, format, add, compare, durations.</li>
+</ul>
+<p>whole package: 0.8 KB gzipped</p>
+<h3 id="pick-date-fns-if"><a class="header" href="#pick-date-fns-if">Pick date-fns if</a></h3>
+<ul>
+<li>You need locales, time zones, or parsing with custom format strings.</li>
+<li>You need calendar helpers BetterJS doesn’t have: weeks, quarters, business days.</li>
+<li>Watch the tokens: BetterJS uses <code>YYYY-MM-DD</code>; date-fns uses <code>yyyy-MM-dd</code>. Patterns don’t copy across.</li>
+</ul>
+<p><strong>What their docs say 6 sources</strong></p>
+<ul>
+<li><code>parseISO</code> returns an Invalid Date for input it can’t read, instead of throwing. <a href="https://github.com/date-fns/date-fns/blob/main/pkgs/core/src/parseISO/index.ts">source ↗</a></li>
+<li><code>format</code> throws <code>RangeError("Invalid time value")</code> when given an Invalid Date. <a href="https://github.com/date-fns/date-fns/blob/main/pkgs/core/src/format/index.ts">source ↗</a></li>
+<li>Format tokens are Unicode: <code>yyyy</code> and <code>dd</code>. <code>YYYY</code> and <code>DD</code> are rejected unless you opt in. <a href="https://github.com/date-fns/date-fns/blob/main/pkgs/core/docs/unicodeTokens.md">source ↗</a></li>
+<li>Locales for formatting are built in. <a href="https://github.com/date-fns/date-fns/blob/main/pkgs/core/docs/i18n.md">source ↗</a></li>
+<li>Time zones come from the separate <code>@date-fns/tz</code> package. <a href="https://github.com/date-fns/tz#readme">source ↗</a></li>
+<li><code>addMonths</code> clamps to the end of the month, like BetterJS: Jan 30 + 1 month is Feb 28. <a href="https://github.com/date-fns/date-fns/blob/main/pkgs/core/src/addMonths/index.ts">source ↗</a></li>
+</ul>
+<h2 id="change-one-nested-value-without-touching-the-original"><a class="header" href="#change-one-nested-value-without-touching-the-original">Change one nested value without touching the original</a></h2>
+<p><code>betterjs-immutable.ts</code> · tested in CI · <a href="https://github.com/cybercoretech/BetterJS/blob/main/examples/recipes/src/compare/immutable.ts">source ↗</a></p>
+<pre><code class="language-ts">import { setIn } from "@betterjs-dev/immutable";
+
+export interface State {
+  user: { settings: { theme: "dark" | "light" } };
+  cart: { items: string[] };
+}
+
+// Copies only the path it changes. The path is not type-checked: a typo compiles.
+export const setTheme = (state: State, theme: "dark" | "light"): State =&gt;
+  setIn(state, ["user", "settings", "theme"], theme);
+</code></pre>
+<p><code>immer.ts</code> · from their docs · not run by our CI</p>
+<pre><code class="language-ts">import { produce } from "immer";
+import type { State } from "./betterjs-immutable"; // the same State interface
+
+// You edit a draft; immer builds the new state from your edits.
+export const setTheme = (state: State, theme: "dark" | "light") =&gt;
+  produce(state, (draft) =&gt; {
+    draft.user.settings.theme = theme;
+  });
+</code></pre>
+<h3 id="pick-betterjs-immutable-if"><a class="header" href="#pick-betterjs-immutable-if">Pick BetterJS immutable if</a></h3>
+<ul>
+<li>Updates are small and few: <code>setIn</code>, <code>updateIn</code>, <code>pick</code>, <code>omit</code>, array <code>push</code> and <code>updateAt</code>, with no drafts or proxies to learn.</li>
+</ul>
+<p>whole package: 0.6 KB gzipped</p>
+<h3 id="pick-immer-if"><a class="header" href="#pick-immer-if">Pick immer if</a></h3>
+<ul>
+<li>Your updates touch several fields at once: a draft with assignments reads better.</li>
+<li>You want typed paths: immer’s draft is fully typed, while a typo in a BetterJS path still compiles.</li>
+<li>You need patches for undo or syncing.</li>
+</ul>
+<p><strong>What their docs say 3 sources</strong></p>
+<ul>
+<li><code>produce</code> lets you edit a draft with plain assignments; unchanged branches are shared. <a href="https://immerjs.github.io/immer/produce">source ↗</a></li>
+<li>Results are frozen automatically (<code>setAutoFreeze</code>, on by default). <a href="https://immerjs.github.io/immer/api">source ↗</a></li>
+<li>It can record changes as patches (<code>produceWithPatches</code>). <a href="https://immerjs.github.io/immer/api">source ↗</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="stability-promise"><a class="header" href="#stability-promise">Stability promise</a></h1>
+<p>What you can rely on when you depend on a BetterJS package, and how a change
+that breaks your code reaches you.</p>
+<h2 id="versions"><a class="header" href="#versions">Versions</a></h2>
+<ul>
+<li><strong>Each package has its own version.</strong> A release bumps only the packages that
+changed, plus a patch for packages that depend on them. <code>result</code> can be at
+0.2.0 while <code>http</code> is at 0.3.1.</li>
+<li><strong>Every package follows <a href="https://semver.org/">semver</a>.</strong> While a package is
+at 0.x, the rules are:</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Release</th><th>What it may contain</th></tr>
+</thead>
+<tbody>
+<tr><td>patch (0.3.0 → 0.3.1)</td><td>Fixes only. Never a breaking change.</td></tr>
+<tr><td>minor (0.3.1 → 0.4.0)</td><td>New features, and breaking changes when they are needed.</td></tr>
+</tbody>
+</table>
+</div>
+<p>npm’s default range already matches this: for a 0.x package, <code>^0.3.1</code> takes
+0.3.2 but not 0.4.0. A minor release, which may break, only reaches you when
+you change the range yourself.</p>
+<h2 id="what-counts-as-breaking"><a class="header" href="#what-counts-as-breaking">What counts as breaking</a></h2>
+<p>A change is breaking if code that worked and compiled before can stop
+working or stop compiling. That includes:</p>
+<ul>
+<li>Removing or renaming an export, an option or a field.</li>
+<li>Changing what a function returns, or when it fails instead of succeeding.</li>
+<li><strong>Type changes that stop valid code compiling</strong>, even with no runtime change.
+Example: result 0.2.0 made <code>err("a")</code> keep its literal type, which stops
+<code>let r = err("a"); r = err("b");</code> compiling.</li>
+<li>Changing a documented default (a timeout, a size limit, a retry count).</li>
+<li>Changing an error’s <code>kind</code>, a status code, or the shape of an error body.</li>
+<li>Dropping a Node version, or a runtime the package says it supports.</li>
+</ul>
+<p>These are <strong>not</strong> breaking, and can come in any release:</p>
+<ul>
+<li>The wording of human-readable messages (<code>expected string, got 7</code>).
+Match on <code>kind</code>, <code>path</code> and status codes, not on message text.</li>
+<li>Exports marked <code>@internal</code>, and anything not exported from a package’s
+entry point.</li>
+<li>Faster code, smaller bundles, and bug fixes that make a function do what its
+documentation already said.</li>
+</ul>
+<h2 id="how-a-breaking-change-reaches-you"><a class="header" href="#how-a-breaking-change-reaches-you">How a breaking change reaches you</a></h2>
+<ul>
+<li><strong>It is a minor release (0.x) or a major release (1.0 and later), never a patch.</strong></li>
+<li><strong>The changelog says so plainly.</strong> It names what stops working and the
+change to make, like the result 0.2.0 entry does.</li>
+<li><strong>Deprecate before removing</strong>, when the old and new can live side by side:
+the old API stays for at least one minor release, marked <code>@deprecated</code> with
+a pointer to the new one.</li>
+<li><strong>The whole repository is checked before release.</strong> Every package, example
+and recipe must still build and typecheck, so a breaking change shows up in
+the pull request that makes it.</li>
+</ul>
+<h2 id="10"><a class="header" href="#10">1.0</a></h2>
+<p>A package reaches 1.0 when its API has been used in real code and has gone
+through a few releases without breaking changes. There is no date. From 1.0,
+breaking changes only come in major releases.</p>
+<h2 id="runtimes"><a class="header" href="#runtimes">Runtimes</a></h2>
+<p>Every package is ESM only and supports Node 20 or newer. Packages built only
+on web standards (<code>result</code>, <code>validation</code>, <code>http</code>, <code>handler</code> and others) also run
+in browsers, Deno, Bun and Workers; their READMEs say so.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="contributing"><a class="header" href="#contributing">Contributing</a></h1>
+<p>Thanks for helping make BetterJS better. This guide covers local setup, the
+workflow, and what a good contribution looks like.</p>
+<h2 id="setup"><a class="header" href="#setup">Setup</a></h2>
+<p>Requirements: Node.js 20+, pnpm 12+, git.</p>
+<pre><code class="language-sh">git clone https://github.com/cybercoretech/BetterJS.git
+cd BetterJS
+pnpm install
+</code></pre>
+<h2 id="scripts"><a class="header" href="#scripts">Scripts</a></h2>
+<p>Run these from the repository root:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Command</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pnpm build</code></td><td>Compiles every package to <code>dist/</code></td></tr>
+<tr><td><code>pnpm test</code></td><td>Runs the Vitest suites</td></tr>
+<tr><td><code>pnpm typecheck</code></td><td>Type-checks without emitting</td></tr>
+<tr><td><code>pnpm lint</code></td><td>Runs ESLint</td></tr>
+<tr><td><code>pnpm format</code></td><td>Formats with Prettier</td></tr>
+<tr><td><code>pnpm format:check</code></td><td>Verifies formatting without writing</td></tr>
+<tr><td><code>pnpm verify:artifacts</code></td><td>Packs every package and proves it installs, imports, and type-checks for consumers (run <code>pnpm build</code> first)</td></tr>
+</tbody>
+</table>
+</div>
+<p>All four of <code>build</code>, <code>test</code>, <code>lint</code>, and <code>typecheck</code> must pass before a pull
+request is mergeable.</p>
+<h2 id="workflow"><a class="header" href="#workflow">Workflow</a></h2>
+<ol>
+<li>Create a branch off <code>main</code> with a descriptive name.</li>
+<li>Make one logical change at a time.</li>
+<li>Add or update tests for the change.</li>
+<li>Update the documentation (README, doc comments) in the same commit.</li>
+<li>Verify locally:
+<pre><code class="language-sh">pnpm build &amp;&amp; pnpm test &amp;&amp; pnpm lint &amp;&amp; pnpm typecheck
+</code></pre>
+</li>
+<li>Commit using Conventional Commits, e.g.
+<code>feat(result): add andThen combinator</code>.</li>
+<li>Open a pull request describing the change and its motivation.</li>
+</ol>
+<h2 id="adding-a-package"><a class="header" href="#adding-a-package">Adding a package</a></h2>
+<p>Follow <code>ARCHITECTURE.md</code> (“Adding a package”):</p>
+<ul>
+<li><code>packages/&lt;name&gt;/</code> with <code>package.json</code>, <code>tsconfig.json</code>, <code>src/</code>, <code>README.md</code>.</li>
+<li><code>src/index.ts</code> re-exports from focused modules; tests beside sources.</li>
+<li>Confirm the root scripts pass with the new package included.</li>
+</ul>
+<h2 id="master-docs-handbook"><a class="header" href="#master-docs-handbook">Master docs handbook</a></h2>
+<p>BetterJS also has a handbook in the
+<a href="https://cybercoretech.github.io/cybercore/docs.html">Cybercore master documentation</a>,
+under “Other projects”. It is generated, never edited by hand: the package
+READMEs, <code>STABILITY.md</code>, this file, the README’s quick start and the site’s
+generated pages (launch post, recipes, migration guides, comparison) become its
+Markdown pages.</p>
+<pre><code class="language-sh">pnpm docs:book   # writes tools/docs/dist/book/ and SUMMARY.part.md
+</code></pre>
+<p>CI runs it too, so a broken link between handbook pages fails the build. After
+a release, the pages are copied into the master docs in a pull request to
+<code>cybercoretech/cybercore</code>.</p>
+<h2 id="site-cards"><a class="header" href="#site-cards">Site cards</a></h2>
+<p>The social and package cards in <code>site/assets/cards/</code> are drawn by a browser,
+which CI doesn’t run. When a change alters what a card shows (a package’s test
+or export count, its size, or a new package), <code>pnpm docs:build</code> names the stale
+cards. Redraw them with:</p>
+<pre><code class="language-sh">node site/tools/build-assets.mjs   # needs Playwright and ImageMagick
+</code></pre>
+<p>It also rewrites <code>site/assets/cards/inputs.json</code>, the record the check reads.
+Cards show no versions, so releases never make them stale.</p>
+<h2 id="what-we-look-for"><a class="header" href="#what-we-look-for">What we look for</a></h2>
+<ul>
+<li>Correct, documented behavior with tests on happy and failure paths.</li>
+<li>Explicit handling of untrusted input; no silent coercion.</li>
+<li>Small public APIs and no unrequested abstractions.</li>
+<li>Consistency with the existing packages (<code>@betterjs-dev/result</code> is the reference).</li>
+</ul>
+<h2 id="how-releases-work"><a class="header" href="#how-releases-work">How releases work</a></h2>
+<p>Releases are coordinated with <a href="https://github.com/changesets/changesets">Changesets</a>
+and the GitHub Actions workflows in <code>.github/workflows/</code>.</p>
+<ol>
+<li>
+<p><strong>Record the change.</strong> Any pull request that changes a package’s behavior
+includes a changeset:</p>
+<pre><code class="language-sh">pnpm changeset
+</code></pre>
+<p>Pick the affected packages, choose <code>patch</code> / <code>minor</code> / <code>major</code>, and write a
+short summary. That summary becomes the changelog entry. The file lands in
+<code>.changeset/</code> and is committed with the PR.</p>
+</li>
+<li>
+<p><strong>Merge the PR.</strong> On every push to <code>main</code>, the release workflow
+(<code>release.yml</code>) runs. It sees pending changesets and opens (or updates) a
+pull request titled <strong>“chore: release packages”</strong>.</p>
+</li>
+<li>
+<p><strong>Merge the release PR.</strong> That PR was generated by <code>pnpm version-packages</code>
+(<code>changeset version</code>): it bumps versions, writes <code>CHANGELOG.md</code> files and
+deletes the consumed changesets. Nothing is published by this merge alone.</p>
+</li>
+<li>
+<p><strong>Publish.</strong> After the release PR merges, the workflow runs again, finds no
+pending changesets, and executes <code>pnpm release</code>
+(<code>turbo run build &amp;&amp; changeset publish</code>). Packages whose version is new are
+pushed to npm and tagged in git.</p>
+</li>
+</ol>
+<p>Things to know:</p>
+<ul>
+<li><strong>Each package has its own version.</strong> A changeset names the packages it
+bumps; packages that depend on them get a patch. Mark a breaking change as a
+minor while the package is 0.x, and follow <a href="#stability-promise">STABILITY.md</a>:
+say in the changeset what stops working and what to change.</li>
+<li><strong>One-time setup.</strong> Publishing needs an <code>NPM_TOKEN</code> repository secret
+(Settings → Secrets and variables → Actions). Without it, the publish step
+fails and nothing reaches npm.</li>
+<li><strong>Never hand-publish.</strong> Do not run <code>npm publish</code> locally; let the workflow own
+versions, tags and changelogs.</li>
+<li><strong>Local preview.</strong> <code>pnpm version-packages</code> and <code>pnpm release</code> also work
+locally, but treat them as read-only unless you intend to publish.</li>
+</ul>
+<h2 id="questions-ideas-and-bugs"><a class="header" href="#questions-ideas-and-bugs">Questions, ideas and bugs</a></h2>
+<ul>
+<li><strong>Questions and ideas</strong> go to
+<a href="https://github.com/cybercoretech/BetterJS/discussions">Discussions</a>.</li>
+<li><strong>Bugs</strong> go to <a href="https://github.com/cybercoretech/BetterJS/issues/new/choose">Issues</a>:
+a minimal reproduction, what you expected and what happened, and your Node
+version.</li>
+<li><strong>Looking for a first change?</strong> Issues labelled
+<a href="https://github.com/cybercoretech/BetterJS/labels/good%20first%20issue">good first issue</a>
+are small, have a clear done state, and say which files to touch.</li>
+</ul>
+<h2 id="standards"><a class="header" href="#standards">Standards</a></h2>
+<p>Read <code>STANDARDS.md</code> before contributing. It is the short version of every
+convention this repository enforces.</p>
 
                     </main>
 
