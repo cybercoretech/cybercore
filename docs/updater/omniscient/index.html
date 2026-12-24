@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-e3951f4a.js";
+            window.path_to_searchindex_js = "../../searchindex-34f9a7ed.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-f7a65dd1.js"></script>
@@ -201,11 +201,12 @@ cd omniscient
 ./install.sh
 </code></pre>
 <p>It installs to <code>~/.local/bin/omniscient</code>. Run the same script again to update.</p>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../core/omniscient</code>:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer omniscient           # check only
+python tools/cybercore-update.py --consumer omniscient --apply   # build and install
+</code></pre>
 <blockquote>
 <p><strong>Don’t use <code>cargo install omniscient</code>.</strong> The package with that name on crates.io is an unrelated project.</p>
-</blockquote>
-<blockquote>
-<p><strong>Updater:</strong> the fleet task currently fails to build, because it asks for a feature omniscient doesn’t have. Use <code>./install.sh</code> until that is fixed.</p>
 </blockquote>
 <h2 id="configuration"><a class="header" href="#configuration">Configuration</a></h2>
 <div class="table-wrapper">
@@ -260,7 +261,8 @@ omniscient --journal --priority 3   # recent errors
 </ul>
 <p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
 <h2 id="recovery-and-services"><a class="header" href="#recovery-and-services">Recovery and services</a></h2>
-<p>The installer replaces the program safely, even while it is running. To go back, check out an older version of the source and run <code>./install.sh</code> again.</p>
+<p>Applying <code>omniscient</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/omniscient</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command and <code>./install.sh</code> do not make a backup.</p>
+<p>Both ways replace the program safely, even while it is running.</p>
 <p>An optional hourly check tells you when something new breaks:</p>
 <pre><code class="language-bash">./scripts/install-watch.sh            # turn it on
 ./scripts/install-watch.sh --remove   # turn it off
