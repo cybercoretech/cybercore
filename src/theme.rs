@@ -285,6 +285,17 @@ impl ThemeDocument {
         Ok(document)
     }
 
+    /// Whether two documents have the same name and look. Credits and
+    /// wallpapers may differ.
+    #[cfg(feature = "fs")]
+    fn same_theme(&self, other: &Self) -> bool {
+        self.metadata.id == other.metadata.id
+            && self.metadata.name == other.metadata.name
+            && self.palette == other.palette
+            && self.variants == other.variants
+            && self.design == other.design
+    }
+
     pub fn validate(&self) -> Result<(), ThemeError> {
         if self.format_version != FORMAT_VERSION {
             return Err(ThemeError::UnsupportedVersion(self.format_version));
@@ -586,7 +597,11 @@ impl ThemeCatalog {
                         document.metadata.id
                     )));
                 }
-                if entries.contains_key(stem) {
+                if let Some(existing) = entries.get(stem) {
+                    // A theme saved before it became built-in changes nothing.
+                    if existing.document.same_theme(&document) {
+                        continue;
+                    }
                     return Err(ThemeError::DuplicateId(stem.into()));
                 }
                 entries.insert(

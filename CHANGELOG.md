@@ -30,6 +30,11 @@ All notable changes to `cybercore` are documented in this file.
   order (the crate still derives families from `schema/themes`).
 - `tools/publish-web-kit.sh` mirrors the live org kit exactly, and works in CI.
 
+### 🐛 Fixed
+- Themes load again when the user's theme folder holds a copy of a theme that
+  is now built in. The copy is skipped. A file that reuses a built-in ID with
+  a different name or look is still reported.
+
 ## 🚢 [0.8.4] - 2026-11-07
 
 ### ✨ Changed
