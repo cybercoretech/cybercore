@@ -29,7 +29,9 @@ Then open <http://127.0.0.1:8761/>. The server only binds to loopback and
 rejects unexpected `Host` headers. For a friendly local hostname, a name under
 `.localhost` (for example, `http://cybercore-tech.localhost:8761/`) is accepted
 and resolves to loopback without a hosts-file change. Set
-`CYBERCORE_THEME_STUDIO_BIND` to use a different loopback address or port.
+`CYBERCORE_THEME_STUDIO_BIND` to use a different loopback address or port. Set
+`CYBERCORE_THEME_STUDIO_DOCS` to a folder with a built mdBook to show it at
+`/docs`; without it, the documentation links open the public docs.
 Cyberdeck Hub has a **Theme Studio** link to the default URL.
 
 The studio provides a searchable theme library, app-reference previews with a

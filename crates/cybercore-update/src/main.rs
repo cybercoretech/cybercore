@@ -4,7 +4,8 @@ use crossterm::{
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
 use cybercore_updater::{
-    Engine, Event, Inspection, Manifest, RepositoryReport, Task, TaskStatus, ThemeReport,
+    find_root, Engine, Event, Inspection, Manifest, RepositoryReport, Task, TaskStatus,
+    ThemeReport, PROJECT_LIST,
 };
 use ratatui::{
     backend::CrosstermBackend,
@@ -16,9 +17,7 @@ use ratatui::{
 };
 use std::{
     collections::HashMap,
-    env,
     io::{self, stdout},
-    path::PathBuf,
     process::Command,
     time::Duration,
 };
@@ -45,14 +44,8 @@ impl Action {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let root = PathBuf::from(
-        env::var("CYBERCORE_ROOT")
-            .unwrap_or_else(|_| "/home/raven/Devspace/Cybercore/framework/cybercore".into()),
-    );
-    let engine = Engine::new(
-        Manifest::load(root.join("tools/cybercore-consumers.json"))?,
-        &root,
-    );
+    let root = find_root().map_err(|error| error.to_string())?;
+    let engine = Engine::new(Manifest::load(root.join(PROJECT_LIST))?, &root);
 
     enable_raw_mode()?;
     let mut out = stdout();

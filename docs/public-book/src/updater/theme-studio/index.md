@@ -46,6 +46,7 @@ python tools/cybercore-update.py --consumer theme-studio --apply   # build and i
 | Variable | Default | What it does |
 |---|---|---|
 | `CYBERCORE_THEME_STUDIO_BIND` | `127.0.0.1:8761` | Address and port |
+| `CYBERCORE_THEME_STUDIO_DOCS` | the public docs | Folder with a built mdBook to show at `/docs` |
 | `CYBERCORE_CONFIG_DIR` | `~/.config/cybercore` | Where themes are saved |
 
 The dashboard can also show GitHub, Cloudflare and PageSpeed data. Those connections are optional and are set up in the [Theme Studio README](https://github.com/cybercoretech/cybercore/tree/main/theme-studio).
