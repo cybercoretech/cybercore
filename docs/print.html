@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fd05db76.js";
+            window.path_to_searchindex_js = "searchindex-b6d90c94.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-f7a65dd1.js"></script>
@@ -362,6 +362,9 @@ operation state.</p>
 </div>
 <p>Cybercore status colors distinguish navigation, selection, ready, running,
 failure, and diagnostics states.</p>
+<h2 id="which-checkout-it-uses"><a class="header" href="#which-checkout-it-uses">Which checkout it uses</a></h2>
+<p>The TUI works in the folder set in <code>CYBERCORE_ROOT</code>. Without that setting, it uses
+the cybercore checkout around the current folder, then the one it was built from.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="updater-control-panel"><a class="header" href="#updater-control-panel">Updater Control Panel</a></h1>
 <p>The loopback Control Panel exposes the fleet dashboard and extended operations
@@ -376,6 +379,9 @@ without replacing the CLI or TUI.</p>
 </ul>
 <p>The Panel is intended for local use. Keep it bound to loopback and place any
 remote access behind an authenticated, explicitly configured gateway.</p>
+<h2 id="which-checkout-it-uses-1"><a class="header" href="#which-checkout-it-uses-1">Which checkout it uses</a></h2>
+<p>The Panel works in the folder set in <code>CYBERCORE_ROOT</code>. Without that setting, it uses
+the cybercore checkout around the current folder, then the one it was built from.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="themes-and-assets"><a class="header" href="#themes-and-assets">Themes and assets</a></h1>
 <p>Cybercore ships <strong>612 themes</strong>:</p>
@@ -1107,6 +1113,7 @@ python tools/cybercore-update.py --consumer theme-studio --apply   # build and i
 </thead>
 <tbody>
 <tr><td><code>CYBERCORE_THEME_STUDIO_BIND</code></td><td><code>127.0.0.1:8761</code></td><td>Address and port</td></tr>
+<tr><td><code>CYBERCORE_THEME_STUDIO_DOCS</code></td><td>the public docs</td><td>Folder with a built mdBook to show at <code>/docs</code></td></tr>
 <tr><td><code>CYBERCORE_CONFIG_DIR</code></td><td><code>~/.config/cybercore</code></td><td>Where themes are saved</td></tr>
 </tbody>
 </table>
