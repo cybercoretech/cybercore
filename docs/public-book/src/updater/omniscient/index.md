@@ -29,9 +29,14 @@ cd omniscient
 
 It installs to `~/.local/bin/omniscient`. Run the same script again to update.
 
-> **Don't use `cargo install omniscient`.** The package with that name on crates.io is an unrelated project.
+To update through the fleet updater, run this from the cybercore checkout. It expects the source at `../../core/omniscient`:
 
-> **Updater:** the fleet task currently fails to build, because it asks for a feature omniscient doesn't have. Use `./install.sh` until that is fixed.
+```bash
+python tools/cybercore-update.py --consumer omniscient           # check only
+python tools/cybercore-update.py --consumer omniscient --apply   # build and install
+```
+
+> **Don't use `cargo install omniscient`.** The package with that name on crates.io is an unrelated project.
 
 ## Configuration
 
@@ -88,7 +93,9 @@ In the updater's TUI, `G` shows the GitHub status and `D` shows local changes.
 
 ## Recovery and services
 
-The installer replaces the program safely, even while it is running. To go back, check out an older version of the source and run `./install.sh` again.
+Applying `omniscient` from the updater's TUI or Control Panel first saves the installed program (`~/.local/bin/omniscient`) as a backup next to it, and **Rollback** restores that copy. The Python command and `./install.sh` do not make a backup.
+
+Both ways replace the program safely, even while it is running.
 
 An optional hourly check tells you when something new breaks:
 
