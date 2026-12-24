@@ -2,6 +2,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 import subprocess
 import tempfile
 import unittest
@@ -56,6 +57,21 @@ class ApplyUpdate(unittest.TestCase):
         self.assertEqual(("updated", True), apply(
             "updater-py-dependent", 'cybercore = { path = "../cybercore" }',
             "fn main() { cybercore::status() }\n"))
+
+    def test_a_folder_without_rust_code_is_blocked_instead_of_crashing(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as output:
+            subprocess.run(["git", "init", "-q", folder], check=True)
+            result = load().process_consumer({"name": "site", "source": folder, "package": "site"}, False)
+        self.assertEqual("blocked", result)
+        self.assertIn("BLOCKED site: no Cargo.toml", output.getvalue())
+
+
+class ProjectList(unittest.TestCase):
+    def test_sources_do_not_depend_on_one_computer(self):
+        manifest = json.loads((TOOL.parent / "cybercore-consumers.json").read_text())
+        absolute = [item["name"] for item in manifest["consumers"] + manifest["syncs"]
+                    if item["source"].startswith(("/", "~"))]
+        self.assertEqual([], absolute)
 
 
 if __name__ == "__main__":
