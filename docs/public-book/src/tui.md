@@ -21,3 +21,8 @@ operation state.
 
 Cybercore status colors distinguish navigation, selection, ready, running,
 failure, and diagnostics states.
+
+## Which checkout it uses
+
+The TUI works in the folder set in `CYBERCORE_ROOT`. Without that setting, it uses
+the cybercore checkout around the current folder, then the one it was built from.

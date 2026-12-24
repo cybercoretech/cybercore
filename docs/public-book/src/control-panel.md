@@ -13,3 +13,8 @@ without replacing the CLI or TUI.
 
 The Panel is intended for local use. Keep it bound to loopback and place any
 remote access behind an authenticated, explicitly configured gateway.
+
+## Which checkout it uses
+
+The Panel works in the folder set in `CYBERCORE_ROOT`. Without that setting, it uses
+the cybercore checkout around the current folder, then the one it was built from.

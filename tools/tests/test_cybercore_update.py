@@ -74,5 +74,15 @@ class ProjectList(unittest.TestCase):
         self.assertEqual([], absolute)
 
 
+class SharedCode(unittest.TestCase):
+    def test_no_file_names_someones_home_folder(self):
+        found = subprocess.run(
+            ["git", "grep", "-nIE", "/home/[a-z]", "--", "crates", "packaging", "schema", "src",
+             "theme-studio", "tools", ":!tools/tests", ":!tools/verify-public-docs.py"],
+            cwd=TOOL.parents[1], capture_output=True, text=True)
+        self.assertEqual("", found.stdout)
+        self.assertEqual(1, found.returncode, found.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

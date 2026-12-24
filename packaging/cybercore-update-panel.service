@@ -4,9 +4,9 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/home/raven/Devspace/Cybercore/framework/cybercore
+WorkingDirectory=%h/Devspace/Cybercore/framework/cybercore
 Environment=CYBERCORE_UPDATE_PANEL_BIND=127.0.0.1:8790
-ExecStart=/home/raven/.local/bin/cybercore-update-panel
+ExecStart=%h/.local/bin/cybercore-update-panel
 Restart=on-failure
 RestartSec=3
 

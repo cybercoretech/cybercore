@@ -13,6 +13,7 @@ pub enum Error {
     MissingSource(PathBuf),
     DirtyWorktree(PathBuf),
     MissingBinary(PathBuf),
+    MissingRoot(Option<PathBuf>),
 }
 
 impl fmt::Display for Error {
@@ -26,6 +27,15 @@ impl fmt::Display for Error {
             Self::MissingSource(path) => write!(output, "missing source: {}", path.display()),
             Self::DirtyWorktree(path) => write!(output, "dirty worktree: {}", path.display()),
             Self::MissingBinary(path) => write!(output, "missing binary: {}", path.display()),
+            Self::MissingRoot(Some(path)) => write!(
+                output,
+                "CYBERCORE_ROOT is set to {}, but that folder has no {PROJECT_LIST}",
+                path.display()
+            ),
+            Self::MissingRoot(None) => write!(
+                output,
+                "could not find a cybercore checkout. Run this inside one, or set CYBERCORE_ROOT to its folder"
+            ),
         }
     }
 }
@@ -171,6 +181,43 @@ impl Manifest {
     pub fn load(path: impl AsRef<Path>) -> Result<Self, Error> {
         Ok(serde_json::from_str(&fs::read_to_string(path)?)?)
     }
+}
+
+/// The project list, relative to a cybercore checkout.
+pub const PROJECT_LIST: &str = "tools/cybercore-consumers.json";
+
+/// Finds the cybercore checkout to work in: `CYBERCORE_ROOT` when it is set,
+/// then the checkout around the current folder, then the one this program was
+/// built from.
+pub fn find_root() -> Result<PathBuf, Error> {
+    let crate_folder = Path::new(env!("CARGO_MANIFEST_DIR"));
+    locate_root(
+        std::env::var_os("CYBERCORE_ROOT").map(PathBuf::from),
+        &std::env::current_dir()?,
+        crate_folder.ancestors().nth(2).unwrap_or(crate_folder),
+    )
+}
+
+/// The rules behind [`find_root`], with every input passed in.
+pub fn locate_root(
+    chosen: Option<PathBuf>,
+    current: &Path,
+    built_from: &Path,
+) -> Result<PathBuf, Error> {
+    let is_checkout = |folder: &Path| folder.join(PROJECT_LIST).is_file();
+    if let Some(folder) = chosen {
+        return if is_checkout(&folder) {
+            Ok(folder)
+        } else {
+            Err(Error::MissingRoot(Some(folder)))
+        };
+    }
+    current
+        .ancestors()
+        .chain([built_from])
+        .find(|folder| is_checkout(folder))
+        .map(Path::to_path_buf)
+        .ok_or(Error::MissingRoot(None))
 }
 
 impl Engine {

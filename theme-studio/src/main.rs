@@ -4,7 +4,7 @@ use axum::{
     http::{header, Request, StatusCode},
     middleware::{self, Next},
     response::sse::{Event, KeepAlive, Sse},
-    response::{Html, IntoResponse, Response},
+    response::{Html, IntoResponse, Redirect, Response},
     routing::{delete, get, post},
     Json, Router,
 };
@@ -18,6 +18,7 @@ use serde_json::{json, Value};
 use std::{
     convert::Infallible,
     net::SocketAddr,
+    path::PathBuf,
     sync::{Mutex, OnceLock},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -25,6 +26,7 @@ use tower_http::services::ServeDir;
 
 mod connectors;
 
+const PUBLIC_DOCS: &str = "https://cybercoretech.github.io/cybercore/docs/";
 const PAGE: &str = include_str!("../static/index.html");
 const CONTROL_PLANE_CATALOG: &str = include_str!("../static/control-plane-catalog.json");
 static STUDIO_STARTED: OnceLock<Instant> = OnceLock::new();
@@ -34,7 +36,9 @@ static ACTIVITY: OnceLock<Mutex<Vec<Value>>> = OnceLock::new();
 async fn main() {
     let app = Router::new()
         .route("/", get(index))
-        .nest_service("/docs", ServeDir::new("/home/raven/Wiki/book"))
+        .merge(docs_routes(
+            std::env::var_os("CYBERCORE_THEME_STUDIO_DOCS").map(PathBuf::from),
+        ))
         .route("/api/control-plane/workspace", get(control_plane_workspace))
         .route("/api/control-plane/catalog", get(control_plane_catalog))
         .route("/api/control-plane/telemetry", get(control_plane_telemetry))
@@ -67,6 +71,21 @@ async fn main() {
         .expect("could not bind Cybercore Theme Studio");
     println!("Cybercore Theme Studio: http://{address}");
     axum::serve(listener, app).await.expect("server failed");
+}
+
+/// Serves the documentation book from a chosen folder. Without one, its links
+/// open the public documentation instead.
+fn docs_routes(folder: Option<PathBuf>) -> Router {
+    match folder {
+        Some(folder) => Router::new().nest_service("/docs", ServeDir::new(folder)),
+        None => {
+            let public = || async { Redirect::temporary(PUBLIC_DOCS) };
+            Router::new()
+                .route("/docs", get(public))
+                .route("/docs/", get(public))
+                .route("/docs/*page", get(public))
+        }
+    }
 }
 
 async fn local_host_only(request: Request<Body>, next: Next) -> Response {
@@ -1041,7 +1060,48 @@ async fn theme_css(Path(id): Path<String>, Query(query): Query<CssQuery>) -> Res
 
 #[cfg(test)]
 mod tests {
-    use super::{dirs_fallback_config_dir, is_local_host, namespaced_curated_pack, ThemeDocument};
+    use super::{
+        dirs_fallback_config_dir, docs_routes, is_local_host, namespaced_curated_pack,
+        ThemeDocument,
+    };
+
+    /// Asks a running docs server for a page, without following redirects.
+    async fn get_docs(folder: Option<std::path::PathBuf>, path: &str) -> reqwest::Response {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, docs_routes(folder)).await });
+        reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .unwrap()
+            .get(format!("http://{address}{path}"))
+            .send()
+            .await
+            .unwrap()
+    }
+
+    #[tokio::test]
+    async fn docs_come_from_the_chosen_folder() {
+        let folder = std::env::temp_dir().join(format!("studio-docs-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("index.html"), "my own book").unwrap();
+        let response = get_docs(Some(folder.clone()), "/docs/").await;
+        assert_eq!(response.status(), 200);
+        assert_eq!(response.text().await.unwrap(), "my own book");
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[tokio::test]
+    async fn docs_open_the_public_site_when_no_folder_is_chosen() {
+        for path in ["/docs", "/docs/", "/docs/framework/cybercore-tui.html"] {
+            let response = get_docs(None, path).await;
+            assert_eq!(response.status(), 307, "{path}");
+            assert_eq!(
+                response.headers()["location"],
+                "https://cybercoretech.github.io/cybercore/docs/"
+            );
+        }
+    }
 
     #[test]
     fn permits_loopback_hostnames_and_ports() {

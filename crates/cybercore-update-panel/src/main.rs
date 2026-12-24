@@ -5,9 +5,9 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use cybercore_updater::{Engine, Manifest, TaskStatus};
+use cybercore_updater::{find_root, Engine, Manifest, TaskStatus, PROJECT_LIST};
 use serde::{Deserialize, Serialize};
-use std::{env, net::SocketAddr, path::PathBuf, sync::Arc};
+use std::{env, net::SocketAddr, sync::Arc};
 
 #[derive(Clone)]
 struct AppState {
@@ -56,11 +56,8 @@ struct ServiceRequest {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let root = PathBuf::from(
-        env::var("CYBERCORE_ROOT")
-            .unwrap_or_else(|_| "/home/raven/Devspace/Cybercore/framework/cybercore".into()),
-    );
-    let manifest = Manifest::load(root.join("tools/cybercore-consumers.json"))?;
+    let root = find_root().map_err(|error| error.to_string())?;
+    let manifest = Manifest::load(root.join(PROJECT_LIST))?;
     let state = AppState {
         engine: Arc::new(Engine::new(manifest, root)),
     };
