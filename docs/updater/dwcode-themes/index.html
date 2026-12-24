@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../theme/cybercore-ab4a5456.css">
+        <link rel="stylesheet" href="../../theme/cybercore-2e1e8e65.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-d78249ca.js";
+            window.path_to_searchindex_js = "../../searchindex-e3951f4a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-f7a65dd1.js"></script>
@@ -179,19 +179,80 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="dwcode-themes"><a class="header" href="#dwcode-themes">dwcode-themes</a></h1>
-<p>Public operator reference for the <code>dwcode-themes</code> task.</p>
+<p>Copies the Cybercore themes into DWCode.</p>
 <ul>
-<li><a href="overview.html">Overview</a></li>
-<li><a href="install.html">Installation</a></li>
-<li><a href="configuration.html">Configuration</a></li>
-<li><a href="cli-tui.html">CLI and TUI</a></li>
-<li><a href="control-panel.html">Control Panel</a></li>
-<li><a href="themes-assets.html">Themes and assets</a></li>
-<li><a href="github-repository.html">GitHub and repository status</a></li>
-<li><a href="recovery.html">Recovery and services</a></li>
-<li><a href="validation.html">Validation and troubleshooting</a></li>
-<li><a href="release-status.html">Release status</a></li>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#configuration">Configuration</a></li>
+<li><a href="#cli-and-tui">CLI and TUI</a></li>
+<li><a href="#control-panel">Control Panel</a></li>
+<li><a href="#themes-and-assets">Themes and assets</a></li>
+<li><a href="#github-and-repository-status">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting">Validation and troubleshooting</a></li>
+<li><a href="#release-status">Release status</a></li>
 </ul>
+<h2 id="overview"><a class="header" href="#overview">Overview</a></h2>
+<p>This is a sync task, not an app. It copies the Cybercore themes into <a href="https://dwcode.pages.dev">DWCode</a>, Cybercore’s desktop code editor, so the editor offers the same colours as the other apps.</p>
+<h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
+<p>Python 3 is all it needs. The script finds the themes by folder position, so keep this layout:</p>
+<pre><code class="language-text">Cybercore/
+├── framework/cybercore
+└── tooling/dwcode
+</code></pre>
+<pre><code class="language-bash">mkdir -p Cybercore/framework Cybercore/tooling
+git clone https://github.com/cybercoretech/cybercore.git Cybercore/framework/cybercore
+git clone https://github.com/cybercoretech/dwcode.git Cybercore/tooling/dwcode
+</code></pre>
+<h2 id="configuration"><a class="header" href="#configuration">Configuration</a></h2>
+<p>There are no settings. It reads and writes fixed places:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Path</th></tr>
+</thead>
+<tbody>
+<tr><td>Reads</td><td><code>framework/cybercore/schema/themes</code></td></tr>
+<tr><td>Writes</td><td><code>tooling/dwcode/src/data/themes.json</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>It also adds DWCode’s own themes from <code>packs/dwcode-core/themes</code>, and copies the Cybercore licence.</p>
+<h2 id="cli-and-tui"><a class="header" href="#cli-and-tui">CLI and TUI</a></h2>
+<p>The task has no releases. New themes reach people in the next <a href="https://github.com/cybercoretech/dwcode/releases">DWCode release</a>.</p>
+<h2 id="control-panel"><a class="header" href="#control-panel">Control Panel</a></h2>
+<p>This task has no panel of its own.</p>
+<p>The updater’s own <a href="../../control-panel.html">Control Panel</a> lists it as <code>dwcode-themes</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets"><a class="header" href="#themes-and-assets">Themes and assets</a></h2>
+<p>There is no TUI for this task. Run it from the cybercore checkout:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer dwcode-themes           # check only
+python tools/cybercore-update.py --consumer dwcode-themes --apply   # sync
+</code></pre>
+<p>Or run the script directly in the DWCode checkout. It prints how many themes it exported:</p>
+<pre><code class="language-bash">python tools/sync-cybercore-themes.py
+</code></pre>
+<h2 id="github-and-repository-status"><a class="header" href="#github-and-repository-status">GitHub and repository status</a></h2>
+<p>Each Cybercore palette becomes a DWCode theme that colours both the window and the code. DWCode shows the new set the next time it is built.</p>
+<h2 id="recovery-and-services"><a class="header" href="#recovery-and-services">Recovery and services</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/dwcode">DWCode source code</a></li>
+<li><a href="https://github.com/cybercoretech/dwcode/blob/main/tools/sync-cybercore-themes.py">The sync script</a></li>
+<li><a href="https://github.com/cybercoretech/dwcode/issues">Issues</a></li>
+<li><a href="https://dwcode.pages.dev">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>T</code> shows theme health and <code>D</code> shows local changes.</p>
+<h2 id="validation-and-troubleshooting"><a class="header" href="#validation-and-troubleshooting">Validation and troubleshooting</a></h2>
+<p>A sync changes source files and does not install a program, so <strong>Rollback</strong> doesn’t apply. Review the change with <code>git diff</code>, and undo it with git if you don’t want it. No service is restarted.</p>
+<h2 id="release-status"><a class="header" href="#release-status">Release status</a></h2>
+<ul>
+<li><strong>No themes were exported:</strong> check the folder layout above.</li>
+<li><strong><code>BLOCKED</code>:</strong> the checkout is missing or has other uncommitted changes.</li>
+<li><strong>Check the result:</strong> <code>git diff --stat</code> in the DWCode checkout shows whether <code>src/data/themes.json</code> changed.</li>
+</ul>
+<p>See <a href="../../recovery-validation.html">recovery and validation</a>.</p>
 
                     </main>
 

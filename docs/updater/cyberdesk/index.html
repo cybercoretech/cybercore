@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../theme/cybercore-ab4a5456.css">
+        <link rel="stylesheet" href="../../theme/cybercore-2e1e8e65.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-d78249ca.js";
+            window.path_to_searchindex_js = "../../searchindex-e3951f4a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-f7a65dd1.js"></script>
@@ -179,19 +179,79 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="cyberdesk"><a class="header" href="#cyberdesk">cyberdesk</a></h1>
-<p>Public operator reference for the <code>cyberdesk</code> task.</p>
+<p>A local notes portal and Markdown editor, backed by git.</p>
 <ul>
-<li><a href="overview.html">Overview</a></li>
-<li><a href="install.html">Installation</a></li>
-<li><a href="configuration.html">Configuration</a></li>
-<li><a href="cli-tui.html">CLI and TUI</a></li>
-<li><a href="control-panel.html">Control Panel</a></li>
-<li><a href="themes-assets.html">Themes and assets</a></li>
-<li><a href="github-repository.html">GitHub and repository status</a></li>
-<li><a href="recovery.html">Recovery and services</a></li>
-<li><a href="validation.html">Validation and troubleshooting</a></li>
-<li><a href="release-status.html">Release status</a></li>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#configuration">Configuration</a></li>
+<li><a href="#cli-and-tui">CLI and TUI</a></li>
+<li><a href="#control-panel">Control Panel</a></li>
+<li><a href="#themes-and-assets">Themes and assets</a></li>
+<li><a href="#github-and-repository-status">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting">Validation and troubleshooting</a></li>
+<li><a href="#release-status">Release status</a></li>
 </ul>
+<h2 id="overview"><a class="header" href="#overview">Overview</a></h2>
+<p>cyberdesk is one Rust program that serves a folder of Markdown notes in your browser. There is no database: the files are the data, and every save is a git commit.</p>
+<p>You can browse the folder tree, read and edit notes, create notes from templates, delete them, and search titles, text and tags.</p>
+<h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
+<p>You need Rust and <code>git</code>.</p>
+<pre><code class="language-bash">git clone https://github.com/cybercoretech/cyberdesk.git
+cd cyberdesk
+CYBERDESK_ROOT=~/notes cargo run --release
+# then open http://127.0.0.1:8765
+</code></pre>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../core/cyberdesk</code>:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cyberdesk           # check only
+python tools/cybercore-update.py --consumer cyberdesk --apply   # build and install
+</code></pre>
+<h2 id="configuration"><a class="header" href="#configuration">Configuration</a></h2>
+<p>Set these environment variables before starting it:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Variable</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>CYBERDESK_ROOT</code></td><td><code>~/Vaults/darknotes</code></td><td>The notes folder</td></tr>
+<tr><td><code>CYBERDESK_BIND</code></td><td><code>127.0.0.1:8765</code></td><td>Address and port</td></tr>
+<tr><td><code>CYBERDESK_PUSH</code></td><td>off</td><td>Set to <code>1</code> to run <code>git push</code> after each commit</td></tr>
+<tr><td><code>CYBERDESK_SITE_NAME</code></td><td><code>cyberdesk</code></td><td>Name shown in the app</td></tr>
+<tr><td><code>CYBERGRID_THEME</code></td><td>your saved theme</td><td>Use one theme for this run</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cli-and-tui"><a class="header" href="#cli-and-tui">CLI and TUI</a></h2>
+<p>cyberdesk has no TUI and no subcommands. Start the program, then use it in the browser. <code>Ctrl+S</code> (or <code>⌘S</code>) saves in the editor.</p>
+<h2 id="control-panel"><a class="header" href="#control-panel">Control Panel</a></h2>
+<p>cyberdesk is itself a web app, so its own controls are in the browser at <code>http://127.0.0.1:8765</code>.</p>
+<p>The updater’s own <a href="../../control-panel.html">Control Panel</a> lists it as <code>cyberdesk</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets"><a class="header" href="#themes-and-assets">Themes and assets</a></h2>
+<p>It uses the shared Cybercore theme catalog, including themes you saved in <a href="../theme-studio/index.html">Theme Studio</a>. Open pages change colour as soon as the shared theme changes. See <a href="../../themes.html">themes and assets</a>.</p>
+<h2 id="github-and-repository-status"><a class="header" href="#github-and-repository-status">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/cyberdesk">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cyberdesk/issues">Issues</a></li>
+<li><a href="https://cybercoretech.github.io/cyberdesk/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services"><a class="header" href="#recovery-and-services">Recovery and services</a></h2>
+<p>Applying <code>cyberdesk</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/cyberdesk</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>After an update, the updater restarts the <code>cyberdesk.service</code> user service. The repository does not include that service file, so create it first if you want cyberdesk to run in the background.</p>
+<p>Notes are safe across updates, because they live in their own git repository.</p>
+<h2 id="validation-and-troubleshooting"><a class="header" href="#validation-and-troubleshooting">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>Notes don’t appear:</strong> check that <code>CYBERDESK_ROOT</code> points to your notes folder.</li>
+<li><strong>Saves aren’t recorded:</strong> check that <code>git</code> is installed.</li>
+<li><strong>The port is in use:</strong> choose another with <code>CYBERDESK_BIND</code>.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="../../recovery-validation.html">recovery and validation</a>.</p>
+<h2 id="release-status"><a class="header" href="#release-status">Release status</a></h2>
+<p>There are no packaged releases yet, so build it from source. Renaming notes, split preview and links between notes are planned.</p>
 
                     </main>
 

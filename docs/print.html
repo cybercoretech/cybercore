@@ -29,7 +29,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/cybercore-ab4a5456.css">
+        <link rel="stylesheet" href="theme/cybercore-2e1e8e65.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d78249ca.js";
+            window.path_to_searchindex_js = "searchindex-e3951f4a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-f7a65dd1.js"></script>
@@ -180,28 +180,117 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="cybercore-master-documentation"><a class="header" href="#cybercore-master-documentation">Cybercore master documentation</a></h1>
-<p><strong>Public operator reference</strong> · <strong>Cybercore Systems Framework</strong></p>
-<p>This is the public-safe Cybercore documentation set. It is authored from
-Cybercore-owned public source and intentionally excludes internal notes,
-machine-specific paths, credentials, personal data, and internal operational
-records.</p>
+<p><strong>Guides for the Cybercore framework, its updater and every project it keeps up to date.</strong></p>
+<p>The updater only checks by default. It changes nothing until you confirm, or
+run it with <code>--apply</code>. The paths in examples are general, so adapt them to your
+own setup.</p>
 <h2 id="start-here"><a class="header" href="#start-here">Start here</a></h2>
+<div class="cards">
 <ul>
-<li><a href="#architecture-and-product-map">Architecture and product map</a></li>
-<li><a href="#updater-operations">Updater operations</a></li>
-<li><a href="#updater-tui">TUI controls</a></li>
-<li><a href="#updater-control-panel">Control Panel</a></li>
-<li><a href="#themes-and-assets">Themes and the 312-theme model</a></li>
-<li><a href="#recovery-and-validation">Recovery and validation</a></li>
+<li>
+<p><strong><a href="#architecture-and-product-map">Architecture</a></strong></p>
+<p>How the framework, themes, updater and projects fit together.</p>
+</li>
+<li>
+<p><strong><a href="#updater-operations">Updater operations</a></strong></p>
+<p>Check, apply, repair and roll back updates safely.</p>
+</li>
+<li>
+<p><strong><a href="#updater-tui">Updater TUI</a></strong></p>
+<p>Every key in the updater’s terminal dashboard.</p>
+</li>
+<li>
+<p><strong><a href="#updater-control-panel">Updater Control Panel</a></strong></p>
+<p>The same updater in your browser, on your own computer.</p>
+</li>
+<li>
+<p><strong><a href="#themes-and-assets">Themes and assets</a></strong></p>
+<p>The 612 shared themes and how they reach each app.</p>
+</li>
+<li>
+<p><strong><a href="#recovery-and-validation">Recovery and validation</a></strong></p>
+<p>Undo an update, and what to do when one is blocked.</p>
+</li>
 </ul>
-<h2 id="public-project-surfaces"><a class="header" href="#public-project-surfaces">Public project surfaces</a></h2>
+</div>
+
+<h2 id="projects"><a class="header" href="#projects">Projects</a></h2>
+<div class="cards">
 <ul>
-<li><a href="https://github.com/cybercoretech/cybercore">Cybercore repository</a></li>
-<li><a href="https://cybercoretech.github.io/cybercore-control-plane/">Cybercore Control Plane</a></li>
-<li><a href="https://cybercoretech.github.io/cybercore/docs.html">Cybercore project Pages</a></li>
+<li>
+<p><strong><a href="#cyberdesk">cyberdesk</a></strong></p>
+<p>A local notes portal and Markdown editor, backed by git.</p>
+<p><a href="#cyberdesk">Guide</a> · <a href="https://cybercoretech.github.io/cyberdesk/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="#cyberdeck-hub">cyberdeck-hub</a></strong></p>
+<p>The browser hub for Cybercore tools and hardware reports.</p>
+<p><a href="#cyberdeck-hub">Guide</a> · <a href="https://cybercoretech.github.io/cyberdeck-hub/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="#cyberterm">cyberterm</a></strong></p>
+<p>A GPU terminal for developers.</p>
+<p><a href="#cyberterm">Guide</a> · <a href="https://cybercoretech.github.io/cyberterm/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="#cyberplug">cyberplug</a></strong></p>
+<p>A terminal plugin manager for Omarchy’s Quattro shell.</p>
+<p><a href="#cyberplug">Guide</a> · <a href="https://cybercoretech.github.io/cyberplug/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="#omniscient">omniscient</a></strong></p>
+<p>A full-system audit for Linux, in the terminal.</p>
+<p><a href="#omniscient">Guide</a> · <a href="https://cybercoretech.github.io/omniscient/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="#cybermeta">cybermeta</a></strong></p>
+<p>Find and remove what your photos give away.</p>
+<p><a href="#cybermeta">Guide</a> · <a href="https://cybercoretech.github.io/cybermeta/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="#cybervault">cybervault</a></strong></p>
+<p>An encrypted vault for passwords and other secrets.</p>
+<p><a href="#cybervault">Guide</a> · <a href="https://cybercoretech.github.io/cybervault/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="#theme-studio">Theme Studio</a></strong></p>
+<p>Create and preview Cybercore themes in your browser.</p>
+</li>
 </ul>
-<p>All mutating operations require explicit operator intent. Examples use generic
-local paths and must be adapted to the installation environment.</p>
+</div>
+
+<h2 id="more-from-cybercore"><a class="header" href="#more-from-cybercore">More from Cybercore</a></h2>
+<div class="cards">
+<ul>
+<li>
+<p><strong><a href="https://cybercoretech.github.io/cybercore/">Cybercore framework ↗</a></strong></p>
+<p>The shared theme engine and tools behind every project.</p>
+</li>
+<li>
+<p><strong><a href="../theme-chooser.html">Theme chooser</a></strong></p>
+<p>Browse, search and preview every shared theme.</p>
+</li>
+<li>
+<p><strong><a href="https://cybercoretech.github.io/cybercore-control-plane/">Control Plane ↗</a></strong></p>
+<p>Where Cybercore themes, components and assets are managed and published.</p>
+</li>
+<li>
+<p><strong><a href="https://cybercoretech.github.io/cyberdeck/">Cyberdeck ↗</a></strong></p>
+<p>A system inspection framework for Arch Linux and Debian.</p>
+</li>
+<li>
+<p><strong><a href="https://cybercoretech.github.io/cyberwatch/">Cyberwatch ↗</a></strong></p>
+<p>A live dashboard for your own systemd services.</p>
+</li>
+<li>
+<p><strong><a href="#betterjs">BetterJS handbook</a></strong></p>
+<p>TypeScript packages where the safe path is the default. A separate project, not part of Cybercore.</p>
+<p><a href="#betterjs">Guide</a> · <a href="https://betterjs.pages.dev/">Website ↗</a></p>
+</li>
+</ul>
+</div>
+
+<p>The source is on <a href="https://github.com/cybercoretech/cybercore">GitHub</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="architecture-and-product-map"><a class="header" href="#architecture-and-product-map">Architecture and product map</a></h1>
 <p>Cybercore uses a shared Rust framework for themes, components, effects, packs,
@@ -325,184 +414,944 @@ blocked or failed task after its diagnostic condition has been resolved.</p>
 </ol>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="cyberdesk"><a class="header" href="#cyberdesk">cyberdesk</a></h1>
-<p>Public operator reference for the <code>cyberdesk</code> task.</p>
+<p>A local notes portal and Markdown editor, backed by git.</p>
 <ul>
-<li><a href="updater/cyberdesk/overview.html">Overview</a></li>
-<li><a href="updater/cyberdesk/install.html">Installation</a></li>
-<li><a href="updater/cyberdesk/configuration.html">Configuration</a></li>
-<li><a href="updater/cyberdesk/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/cyberdesk/control-panel.html">Control Panel</a></li>
-<li><a href="updater/cyberdesk/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/cyberdesk/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/cyberdesk/recovery.html">Recovery and services</a></li>
-<li><a href="updater/cyberdesk/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/cyberdesk/release-status.html">Release status</a></li>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#configuration">Configuration</a></li>
+<li><a href="#cli-and-tui">CLI and TUI</a></li>
+<li><a href="#control-panel">Control Panel</a></li>
+<li><a href="#themes-and-assets-1">Themes and assets</a></li>
+<li><a href="#github-and-repository-status">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting">Validation and troubleshooting</a></li>
+<li><a href="#release-status">Release status</a></li>
 </ul>
+<h2 id="overview"><a class="header" href="#overview">Overview</a></h2>
+<p>cyberdesk is one Rust program that serves a folder of Markdown notes in your browser. There is no database: the files are the data, and every save is a git commit.</p>
+<p>You can browse the folder tree, read and edit notes, create notes from templates, delete them, and search titles, text and tags.</p>
+<h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
+<p>You need Rust and <code>git</code>.</p>
+<pre><code class="language-bash">git clone https://github.com/cybercoretech/cyberdesk.git
+cd cyberdesk
+CYBERDESK_ROOT=~/notes cargo run --release
+# then open http://127.0.0.1:8765
+</code></pre>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../core/cyberdesk</code>:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cyberdesk           # check only
+python tools/cybercore-update.py --consumer cyberdesk --apply   # build and install
+</code></pre>
+<h2 id="configuration"><a class="header" href="#configuration">Configuration</a></h2>
+<p>Set these environment variables before starting it:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Variable</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>CYBERDESK_ROOT</code></td><td><code>~/Vaults/darknotes</code></td><td>The notes folder</td></tr>
+<tr><td><code>CYBERDESK_BIND</code></td><td><code>127.0.0.1:8765</code></td><td>Address and port</td></tr>
+<tr><td><code>CYBERDESK_PUSH</code></td><td>off</td><td>Set to <code>1</code> to run <code>git push</code> after each commit</td></tr>
+<tr><td><code>CYBERDESK_SITE_NAME</code></td><td><code>cyberdesk</code></td><td>Name shown in the app</td></tr>
+<tr><td><code>CYBERGRID_THEME</code></td><td>your saved theme</td><td>Use one theme for this run</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cli-and-tui"><a class="header" href="#cli-and-tui">CLI and TUI</a></h2>
+<p>cyberdesk has no TUI and no subcommands. Start the program, then use it in the browser. <code>Ctrl+S</code> (or <code>⌘S</code>) saves in the editor.</p>
+<h2 id="control-panel"><a class="header" href="#control-panel">Control Panel</a></h2>
+<p>cyberdesk is itself a web app, so its own controls are in the browser at <code>http://127.0.0.1:8765</code>.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>cyberdesk</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-1"><a class="header" href="#themes-and-assets-1">Themes and assets</a></h2>
+<p>It uses the shared Cybercore theme catalog, including themes you saved in <a href="#theme-studio">Theme Studio</a>. Open pages change colour as soon as the shared theme changes. See <a href="#themes-and-assets">themes and assets</a>.</p>
+<h2 id="github-and-repository-status"><a class="header" href="#github-and-repository-status">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/cyberdesk">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cyberdesk/issues">Issues</a></li>
+<li><a href="https://cybercoretech.github.io/cyberdesk/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services"><a class="header" href="#recovery-and-services">Recovery and services</a></h2>
+<p>Applying <code>cyberdesk</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/cyberdesk</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>After an update, the updater restarts the <code>cyberdesk.service</code> user service. The repository does not include that service file, so create it first if you want cyberdesk to run in the background.</p>
+<p>Notes are safe across updates, because they live in their own git repository.</p>
+<h2 id="validation-and-troubleshooting"><a class="header" href="#validation-and-troubleshooting">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>Notes don’t appear:</strong> check that <code>CYBERDESK_ROOT</code> points to your notes folder.</li>
+<li><strong>Saves aren’t recorded:</strong> check that <code>git</code> is installed.</li>
+<li><strong>The port is in use:</strong> choose another with <code>CYBERDESK_BIND</code>.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="#recovery-and-validation">recovery and validation</a>.</p>
+<h2 id="release-status"><a class="header" href="#release-status">Release status</a></h2>
+<p>There are no packaged releases yet, so build it from source. Renaming notes, split preview and links between notes are planned.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="cyberdeck-hub"><a class="header" href="#cyberdeck-hub">cyberdeck-hub</a></h1>
-<p>Public operator reference for the <code>cyberdeck-hub</code> task.</p>
+<p>The browser hub for Cybercore tools and hardware reports.</p>
 <ul>
-<li><a href="updater/cyberdeck-hub/overview.html">Overview</a></li>
-<li><a href="updater/cyberdeck-hub/install.html">Installation</a></li>
-<li><a href="updater/cyberdeck-hub/configuration.html">Configuration</a></li>
-<li><a href="updater/cyberdeck-hub/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/cyberdeck-hub/control-panel.html">Control Panel</a></li>
-<li><a href="updater/cyberdeck-hub/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/cyberdeck-hub/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/cyberdeck-hub/recovery.html">Recovery and services</a></li>
-<li><a href="updater/cyberdeck-hub/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/cyberdeck-hub/release-status.html">Release status</a></li>
+<li><a href="#overview-1">Overview</a></li>
+<li><a href="#installation-1">Installation</a></li>
+<li><a href="#configuration-1">Configuration</a></li>
+<li><a href="#cli-and-tui-1">CLI and TUI</a></li>
+<li><a href="#control-panel-1">Control Panel</a></li>
+<li><a href="#themes-and-assets-2">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-1">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-1">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-1">Validation and troubleshooting</a></li>
+<li><a href="#release-status-1">Release status</a></li>
 </ul>
+<h2 id="overview-1"><a class="header" href="#overview-1">Overview</a></h2>
+<p>cyberdeck-hub is a local dashboard. It links your Cybercore tools in one place, runs hardware scans, and shows the reports in the browser. Scans cover the CPU, memory, disks, temperatures, power, network, USB and more.</p>
+<p>It runs every scan once in the background each time it starts, and writes the reports to a <code>diagnostics</code> folder where you started it.</p>
+<h2 id="installation-1"><a class="header" href="#installation-1">Installation</a></h2>
+<p>You need Rust and a few system tools for the scans.</p>
+<pre><code class="language-bash"># Arch
+sudo pacman -S lshw pciutils usbutils lm_sensors iproute2
+# Debian or Ubuntu
+sudo apt install lshw pciutils usbutils lm-sensors iproute2
+</code></pre>
+<pre><code class="language-bash">git clone https://github.com/cybercoretech/cyberdeck-hub.git
+cd cyberdeck-hub
+cargo run --release
+# then open http://127.0.0.1:8080
+</code></pre>
+<p>Run it from the repository folder, because it loads its page files from there.</p>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../core/cyberdeck-hub</code>:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cyberdeck-hub           # check only
+python tools/cybercore-update.py --consumer cyberdeck-hub --apply   # build and install
+</code></pre>
+<h2 id="configuration-1"><a class="header" href="#configuration-1">Configuration</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Variable</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>CYBERDECK_PORT</code></td><td><code>8080</code></td><td>Port on <code>127.0.0.1</code></td></tr>
+<tr><td><code>Cyberdeck_ENV</code></td><td><code>init_display</code></td><td>Startup commands, one per line</td></tr>
+<tr><td><code>CYBERCORE_THEME_STUDIO_PORT</code></td><td><code>8761</code></td><td>Port used by the Theme Studio link</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cli-and-tui-1"><a class="header" href="#cli-and-tui-1">CLI and TUI</a></h2>
+<p>The hub is used in the browser and has no TUI. The program is called <code>cyberdeck_core</code>. For the copy on your <code>PATH</code>, see <a href="#cyberdeck-hub-cli">cyberdeck-hub-cli</a>.</p>
+<h2 id="control-panel-1"><a class="header" href="#control-panel-1">Control Panel</a></h2>
+<p>The hub is its own control panel, at <code>http://127.0.0.1:8080</code>.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>cyberdeck-hub</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-2"><a class="header" href="#themes-and-assets-2">Themes and assets</a></h2>
+<p>It uses the shared Cybercore theme catalog and follows theme changes live. The separate <a href="#cyberdeck-hub-themes">cyberdeck-hub-themes</a> task covers its theme sync.</p>
+<h2 id="github-and-repository-status-1"><a class="header" href="#github-and-repository-status-1">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/cyberdeck-hub">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cyberdeck-hub/issues">Issues</a></li>
+<li><a href="https://cybercoretech.github.io/cyberdeck-hub/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services-1"><a class="header" href="#recovery-and-services-1">Recovery and services</a></h2>
+<p>Applying <code>cyberdeck-hub</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.cargo-target/release/cyberdeck_core</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>The updater does not restart the hub, so restart it yourself after an update. The repository’s <code>systemd</code> folder has example service files. Change their user name and paths before using them.</p>
+<h2 id="validation-and-troubleshooting-1"><a class="header" href="#validation-and-troubleshooting-1">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>A scan is empty:</strong> install the system tool it needs, then run the scan again.</li>
+<li><strong>Pages have no styling:</strong> start the hub from the repository folder.</li>
+<li><strong>The port is in use:</strong> set <code>CYBERDECK_PORT</code>.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="#recovery-and-validation">recovery and validation</a>.</p>
+<h2 id="release-status-1"><a class="header" href="#release-status-1">Release status</a></h2>
+<p>There are no packaged releases of the hub yet, so build it from source.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="cyberdeck-hub-cli"><a class="header" href="#cyberdeck-hub-cli">cyberdeck-hub-cli</a></h1>
-<p>Public operator reference for the <code>cyberdeck-hub-cli</code> task.</p>
+<p>The updater task that puts the hub program on your PATH.</p>
 <ul>
-<li><a href="updater/cyberdeck-hub-cli/overview.html">Overview</a></li>
-<li><a href="updater/cyberdeck-hub-cli/install.html">Installation</a></li>
-<li><a href="updater/cyberdeck-hub-cli/configuration.html">Configuration</a></li>
-<li><a href="updater/cyberdeck-hub-cli/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/cyberdeck-hub-cli/control-panel.html">Control Panel</a></li>
-<li><a href="updater/cyberdeck-hub-cli/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/cyberdeck-hub-cli/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/cyberdeck-hub-cli/recovery.html">Recovery and services</a></li>
-<li><a href="updater/cyberdeck-hub-cli/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/cyberdeck-hub-cli/release-status.html">Release status</a></li>
+<li><a href="#overview-2">Overview</a></li>
+<li><a href="#installation-2">Installation</a></li>
+<li><a href="#configuration-2">Configuration</a></li>
+<li><a href="#cli-and-tui-2">CLI and TUI</a></li>
+<li><a href="#control-panel-2">Control Panel</a></li>
+<li><a href="#themes-and-assets-3">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-2">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-2">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-2">Validation and troubleshooting</a></li>
+<li><a href="#release-status-2">Release status</a></li>
 </ul>
+<h2 id="overview-2"><a class="header" href="#overview-2">Overview</a></h2>
+<p>This is not a separate app. It builds the same <code>cyberdeck_core</code> program as <a href="#cyberdeck-hub">cyberdeck-hub</a>, from the same source, and installs a second copy where your shell can find it.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Task</th><th>Installs to</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cyberdeck-hub</code></td><td><code>~/.cargo-target/release/cyberdeck_core</code></td></tr>
+<tr><td><code>cyberdeck-hub-cli</code></td><td><code>~/.local/bin/cyberdeck_core</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="installation-2"><a class="header" href="#installation-2">Installation</a></h2>
+<p>Set up the <a href="#installation-1">cyberdeck-hub</a> source first. Then, from the cybercore checkout:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cyberdeck-hub-cli           # check only
+python tools/cybercore-update.py --consumer cyberdeck-hub-cli --apply   # build and install
+</code></pre>
+<h2 id="configuration-2"><a class="header" href="#configuration-2">Configuration</a></h2>
+<p>It reads the same variables as the hub, including <code>CYBERDECK_PORT</code>. See <a href="#configuration-1">the hub’s configuration</a>.</p>
+<h2 id="cli-and-tui-2"><a class="header" href="#cli-and-tui-2">CLI and TUI</a></h2>
+<p>There is no TUI, and the program takes no subcommands. Running it starts the hub:</p>
+<pre><code class="language-bash">cd cyberdeck-hub   # the hub loads its page files from here
+cyberdeck_core
+</code></pre>
+<h2 id="control-panel-2"><a class="header" href="#control-panel-2">Control Panel</a></h2>
+<p>Once running, it serves the hub at <code>http://127.0.0.1:8080</code>.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>cyberdeck-hub-cli</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-3"><a class="header" href="#themes-and-assets-3">Themes and assets</a></h2>
+<p>Themes work exactly as they do in <a href="#themes-and-assets-2">cyberdeck-hub</a>.</p>
+<h2 id="github-and-repository-status-2"><a class="header" href="#github-and-repository-status-2">GitHub and repository status</a></h2>
+<p>It shares the hub’s repository:</p>
+<ul>
+<li><a href="https://github.com/cybercoretech/cyberdeck-hub">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cyberdeck-hub/issues">Issues</a></li>
+<li><a href="https://cybercoretech.github.io/cyberdeck-hub/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services-2"><a class="header" href="#recovery-and-services-2">Recovery and services</a></h2>
+<p>Applying <code>cyberdeck-hub-cli</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/cyberdeck_core</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>No service belongs to this task.</p>
+<h2 id="validation-and-troubleshooting-2"><a class="header" href="#validation-and-troubleshooting-2">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong><code>cyberdeck_core</code> is not found:</strong> add <code>~/.local/bin</code> to your <code>PATH</code>.</li>
+<li><strong>The port is in use:</strong> the hub is probably already running.</li>
+<li><strong>The two copies differ:</strong> update both tasks together.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="#recovery-and-validation">recovery and validation</a>.</p>
+<h2 id="release-status-2"><a class="header" href="#release-status-2">Release status</a></h2>
+<p>It has no releases of its own. It always matches the hub source it was built from.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="cyberterm"><a class="header" href="#cyberterm">cyberterm</a></h1>
-<p>Public operator reference for the <code>cyberterm</code> task.</p>
+<p>A GPU terminal for developers.</p>
 <ul>
-<li><a href="updater/cyberterm/overview.html">Overview</a></li>
-<li><a href="updater/cyberterm/install.html">Installation</a></li>
-<li><a href="updater/cyberterm/configuration.html">Configuration</a></li>
-<li><a href="updater/cyberterm/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/cyberterm/control-panel.html">Control Panel</a></li>
-<li><a href="updater/cyberterm/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/cyberterm/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/cyberterm/recovery.html">Recovery and services</a></li>
-<li><a href="updater/cyberterm/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/cyberterm/release-status.html">Release status</a></li>
+<li><a href="#overview-3">Overview</a></li>
+<li><a href="#installation-3">Installation</a></li>
+<li><a href="#configuration-3">Configuration</a></li>
+<li><a href="#cli-and-tui-3">CLI and TUI</a></li>
+<li><a href="#control-panel-3">Control Panel</a></li>
+<li><a href="#themes-and-assets-4">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-3">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-3">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-3">Validation and troubleshooting</a></li>
+<li><a href="#release-status-3">Release status</a></li>
 </ul>
+<h2 id="overview-3"><a class="header" href="#overview-3">Overview</a></h2>
+<p>cyberterm is a terminal emulator drawn by your graphics card. It has splits and tabs, sessions that outlive the window, command blocks with searchable history, inline images, Lua scripting, and tools for working with AI agents.</p>
+<h2 id="installation-3"><a class="header" href="#installation-3">Installation</a></h2>
+<p>On Linux (x86_64 or ARM) or an Apple Silicon Mac:</p>
+<pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/cybercoretech/cyberterm/main/install.sh | sh
+</code></pre>
+<p>The script checks the download’s SHA-256 checksum and installs to <code>~/.local/bin</code>. You can also build it with Rust 1.88 or newer and a C compiler:</p>
+<pre><code class="language-bash">cargo install cyberterm
+</code></pre>
+<p>Then add shell integration to your shell’s startup file. Command blocks and history need it:</p>
+<pre><code class="language-bash">eval "$(cyberterm +shell-integration zsh)"   # or bash / fish
+</code></pre>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../core/cyberterm</code>:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cyberterm           # check only
+python tools/cybercore-update.py --consumer cyberterm --apply   # build and install
+</code></pre>
+<h2 id="configuration-3"><a class="header" href="#configuration-3">Configuration</a></h2>
+<p>Settings live in <code>~/.config/cyberterm/cyber_config.toml</code> and apply within a second of saving. Every setting is optional:</p>
+<pre><code class="language-toml">theme = "synthwave_84"
+opacity = 0.9
+
+[font]
+family = "JetBrainsMono Nerd Font"
+size = 9.0
+</code></pre>
+<p>Run <code>cyberterm +default-config</code> to see them all.</p>
+<h2 id="cli-and-tui-3"><a class="header" href="#cli-and-tui-3">CLI and TUI</a></h2>
+<pre><code class="language-bash">cyberterm                          # open the terminal
+cyberterm +list-termkeys           # show the keyboard shortcuts
+cyberterm +history cargo test      # search saved commands
+cyberterm +layout                  # open ./.cyberterm/layout.toml
+cyberterm +sessions                # list background sessions
+cyberterm +ctl help                # control a running window
+</code></pre>
+<p>Inside the window, <code>Ctrl+Shift+P</code> opens the command palette.</p>
+<h2 id="control-panel-3"><a class="header" href="#control-panel-3">Control Panel</a></h2>
+<p>cyberterm has no web panel. Use its command palette, or <code>cyberterm +ctl</code> from scripts.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>cyberterm</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-4"><a class="header" href="#themes-and-assets-4">Themes and assets</a></h2>
+<p>It comes with 129 themes, and more can be downloaded:</p>
+<pre><code class="language-bash">cyberterm +list-themes
+cyberterm +set-theme &lt;name&gt;
+cyberterm +themes install iterm2
+</code></pre>
+<p><code>Ctrl+Shift+,</code> opens a picker with a live preview. Choosing a Cybercore theme also changes your other Cybercore apps, and the other way round.</p>
+<h2 id="github-and-repository-status-3"><a class="header" href="#github-and-repository-status-3">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/cyberterm">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cyberterm/issues">Issues</a></li>
+<li><a href="https://github.com/cybercoretech/cyberterm/actions">Automated checks</a></li>
+<li><a href="https://github.com/cybercoretech/cyberterm/releases">Releases</a></li>
+<li><a href="https://cybercoretech.github.io/cyberterm/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<p>It is also on <a href="https://crates.io/crates/cyberterm">crates.io</a>.</p>
+<h2 id="recovery-and-services-3"><a class="header" href="#recovery-and-services-3">Recovery and services</a></h2>
+<p>Applying <code>cyberterm</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/cyberterm</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>The updater restarts no service for it. Open windows keep the old version until you close them.</p>
+<h2 id="validation-and-troubleshooting-3"><a class="header" href="#validation-and-troubleshooting-3">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>No command blocks or history:</strong> add the shell integration line above, then open a new shell.</li>
+<li><strong>Unsure about a setting:</strong> compare your file with <code>cyberterm +default-config</code>.</li>
+<li><strong>Known limits:</strong> no scrollback search yet, and no Intel Mac download.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="#recovery-and-validation">recovery and validation</a>.</p>
+<h2 id="release-status-3"><a class="header" href="#release-status-3">Release status</a></h2>
+<p>cyberterm has packaged releases. See the <a href="https://github.com/cybercoretech/cyberterm/releases/latest">latest release</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="cyberplug"><a class="header" href="#cyberplug">cyberplug</a></h1>
-<p>Public operator reference for the <code>cyberplug</code> task.</p>
+<p>A terminal plugin manager for Omarchy’s Quattro shell.</p>
 <ul>
-<li><a href="updater/cyberplug/overview.html">Overview</a></li>
-<li><a href="updater/cyberplug/install.html">Installation</a></li>
-<li><a href="updater/cyberplug/configuration.html">Configuration</a></li>
-<li><a href="updater/cyberplug/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/cyberplug/control-panel.html">Control Panel</a></li>
-<li><a href="updater/cyberplug/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/cyberplug/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/cyberplug/recovery.html">Recovery and services</a></li>
-<li><a href="updater/cyberplug/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/cyberplug/release-status.html">Release status</a></li>
+<li><a href="#overview-4">Overview</a></li>
+<li><a href="#installation-4">Installation</a></li>
+<li><a href="#configuration-4">Configuration</a></li>
+<li><a href="#cli-and-tui-4">CLI and TUI</a></li>
+<li><a href="#control-panel-4">Control Panel</a></li>
+<li><a href="#themes-and-assets-5">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-4">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-4">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-4">Validation and troubleshooting</a></li>
+<li><a href="#release-status-4">Release status</a></li>
 </ul>
+<h2 id="overview-4"><a class="header" href="#overview-4">Overview</a></h2>
+<p>cyberplug finds, installs, enables, configures and updates Omarchy shell plugins from the keyboard. It comes as a bar widget and runs the real <code>omarchy plugin</code> command for every change.</p>
+<h2 id="installation-4"><a class="header" href="#installation-4">Installation</a></h2>
+<p>You need Omarchy with the Quattro shell, and Rust:</p>
+<pre><code class="language-bash">omarchy plugin add https://github.com/cybercoretech/cyberplug.git --enable
+</code></pre>
+<p>Then click the plug icon on the bar. The first click builds the program, and later clicks are instant.</p>
+<p>To run it from any terminal too:</p>
+<pre><code class="language-bash">git clone https://github.com/cybercoretech/cyberplug.git
+cd cyberplug
+./install.sh --local-bin
+</code></pre>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../integrations/cyberplug</code>:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cyberplug           # check only
+python tools/cybercore-update.py --consumer cyberplug --apply   # build and install
+</code></pre>
+<h2 id="configuration-4"><a class="header" href="#configuration-4">Configuration</a></h2>
+<ul>
+<li><strong>Your full setup:</strong> <code>~/.config/cyberplug/profile.json</code>, written when you export a profile.</li>
+<li><strong>Plugin settings:</strong> <code>~/.config/cyberplug/settings.json</code>. Press <code>s</code> on a plugin to change them.</li>
+</ul>
+<h2 id="cli-and-tui-4"><a class="header" href="#cli-and-tui-4">CLI and TUI</a></h2>
+<pre><code class="language-bash">cyberplug              # list of installed plugins
+cyberplug --discover   # browse the community registry
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/</code></td><td>Filter</td></tr>
+<tr><td><code>a</code></td><td>Add a plugin by git address</td></tr>
+<tr><td><code>e</code> / <code>d</code></td><td>Enable / disable</td></tr>
+<tr><td><code>x</code></td><td>Remove, after confirming</td></tr>
+<tr><td><code>s</code></td><td>Plugin settings</td></tr>
+<tr><td><code>Shift+D</code></td><td>Discover new plugins</td></tr>
+<tr><td><code>P</code></td><td>Export or import your setup</td></tr>
+<tr><td><code>u</code> / <code>U</code></td><td>Update one / update all</td></tr>
+<tr><td><code>q</code></td><td>Quit</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="control-panel-4"><a class="header" href="#control-panel-4">Control Panel</a></h2>
+<p>cyberplug has no web panel. The bar icon opens its TUI.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>cyberplug</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-5"><a class="header" href="#themes-and-assets-5">Themes and assets</a></h2>
+<p>cyberplug does not use the shared Cybercore theme catalog, so theme changes there don’t affect it.</p>
+<h2 id="github-and-repository-status-4"><a class="header" href="#github-and-repository-status-4">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/cyberplug">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cyberplug/issues">Issues</a></li>
+<li><a href="https://github.com/cybercoretech/cyberplug/actions">Automated checks</a></li>
+<li><a href="https://cybercoretech.github.io/cyberplug/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services-4"><a class="header" href="#recovery-and-services-4">Recovery and services</a></h2>
+<p>Applying <code>cyberplug</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/cyberplug</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>It runs no service. The bar widget keeps its own copy of the program, so update the plugin from Omarchy as well.</p>
+<p>To move or restore your plugins, press <code>P</code> to export a profile, then import it later.</p>
+<h2 id="validation-and-troubleshooting-4"><a class="header" href="#validation-and-troubleshooting-4">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>The first click is slow:</strong> it is building the program, which needs Rust.</li>
+<li><strong>Discover is out of date:</strong> press <code>r</code> to refresh. Offline, it shows the last saved list.</li>
+<li><strong><code>d</code> disabled a plugin by mistake:</strong> Discover is <code>Shift+D</code>. Press <code>e</code> to enable the plugin again.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="#recovery-and-validation">recovery and validation</a>.</p>
+<h2 id="release-status-4"><a class="header" href="#release-status-4">Release status</a></h2>
+<p>There are no GitHub releases yet. The plugin builds from its own source when you install it.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="omniscient"><a class="header" href="#omniscient">omniscient</a></h1>
-<p>Public operator reference for the <code>omniscient</code> task.</p>
+<p>A full-system audit for Linux, in the terminal.</p>
 <ul>
-<li><a href="updater/omniscient/overview.html">Overview</a></li>
-<li><a href="updater/omniscient/install.html">Installation</a></li>
-<li><a href="updater/omniscient/configuration.html">Configuration</a></li>
-<li><a href="updater/omniscient/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/omniscient/control-panel.html">Control Panel</a></li>
-<li><a href="updater/omniscient/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/omniscient/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/omniscient/recovery.html">Recovery and services</a></li>
-<li><a href="updater/omniscient/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/omniscient/release-status.html">Release status</a></li>
+<li><a href="#overview-5">Overview</a></li>
+<li><a href="#installation-5">Installation</a></li>
+<li><a href="#configuration-5">Configuration</a></li>
+<li><a href="#cli-and-tui-5">CLI and TUI</a></li>
+<li><a href="#control-panel-5">Control Panel</a></li>
+<li><a href="#themes-and-assets-6">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-5">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-5">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-5">Validation and troubleshooting</a></li>
+<li><a href="#release-status-5">Release status</a></li>
 </ul>
+<h2 id="overview-5"><a class="header" href="#overview-5">Overview</a></h2>
+<p>omniscient inspects your computer and writes a readable report. Its 18 modules cover hardware, storage, network, services, logs, security, packages and more, and it gives an overall health score. The audit reports problems and does not repair them.</p>
+<h2 id="installation-5"><a class="header" href="#installation-5">Installation</a></h2>
+<p>You need Linux, Rust, and <code>sudo</code> for the modules that read protected data:</p>
+<pre><code class="language-bash">git clone https://github.com/cybercoretech/omniscient.git
+cd omniscient
+./install.sh
+</code></pre>
+<p>It installs to <code>~/.local/bin/omniscient</code>. Run the same script again to update.</p>
+<blockquote>
+<p><strong>Don’t use <code>cargo install omniscient</code>.</strong> The package with that name on crates.io is an unrelated project.</p>
+</blockquote>
+<blockquote>
+<p><strong>Updater:</strong> the fleet task currently fails to build, because it asks for a feature omniscient doesn’t have. Use <code>./install.sh</code> until that is fixed.</p>
+</blockquote>
+<h2 id="configuration-5"><a class="header" href="#configuration-5">Configuration</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Variable</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OMNISCIENT_REPORT_DIR</code></td><td>Where reports are saved</td></tr>
+<tr><td><code>OMNISCIENT_AUTH=pkexec</code></td><td>Ask for permission in a desktop window, for <code>--hud</code>, <code>--packages</code> and <code>--fix</code></td></tr>
+<tr><td><code>OMNISCIENT_SNAPSHOT_PATH</code></td><td>Where the live status file is written</td></tr>
+</tbody>
+</table>
+</div>
+<p>Reports go to the <code>omniscient</code> folder in your user state directory (<code>XDG_STATE_HOME</code>) by default.</p>
+<h2 id="cli-and-tui-5"><a class="header" href="#cli-and-tui-5">CLI and TUI</a></h2>
+<pre><code class="language-bash">omniscient              # open the dashboard
+omniscient --packages   # check installed packages only
+omniscient --sensors    # one hardware reading, as JSON
+omniscient --journal --priority 3   # recent errors
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td><code>↑</code> / <code>↓</code></td><td>Move</td></tr>
+<tr><td><code>Space</code></td><td>Select a module</td></tr>
+<tr><td><code>A</code></td><td>Select all</td></tr>
+<tr><td><code>Enter</code></td><td>Run the audit</td></tr>
+<tr><td><code>Tab</code></td><td>Switch between capabilities and details</td></tr>
+<tr><td><code>Q</code></td><td>Quit</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="control-panel-5"><a class="header" href="#control-panel-5">Control Panel</a></h2>
+<p>omniscient has no web panel. On Omarchy, its bar widget opens a desktop panel with reports, sensors, trends and logs.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>omniscient</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-6"><a class="header" href="#themes-and-assets-6">Themes and assets</a></h2>
+<p>omniscient does not use the shared Cybercore theme catalog, so theme changes there don’t affect it.</p>
+<h2 id="github-and-repository-status-5"><a class="header" href="#github-and-repository-status-5">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/omniscient">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/omniscient/issues">Issues</a></li>
+<li><a href="https://github.com/cybercoretech/omniscient/actions">Automated checks</a></li>
+<li><a href="https://github.com/cybercoretech/omniscient/releases">Releases</a></li>
+<li><a href="https://cybercoretech.github.io/omniscient/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services-5"><a class="header" href="#recovery-and-services-5">Recovery and services</a></h2>
+<p>The installer replaces the program safely, even while it is running. To go back, check out an older version of the source and run <code>./install.sh</code> again.</p>
+<p>An optional hourly check tells you when something new breaks:</p>
+<pre><code class="language-bash">./scripts/install-watch.sh            # turn it on
+./scripts/install-watch.sh --remove   # turn it off
+</code></pre>
+<h2 id="validation-and-troubleshooting-5"><a class="header" href="#validation-and-troubleshooting-5">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>A check says it needs the elevated audit:</strong> run it from the dashboard and enter your password when asked.</li>
+<li><strong>A tool is missing:</strong> the report names it. Install it and run the module again.</li>
+<li><strong>The dashboard won’t open:</strong> it needs a real terminal, not a pipe or script.</li>
+</ul>
+<p>The health score is a guide, not a security certificate.</p>
+<h2 id="release-status-5"><a class="header" href="#release-status-5">Release status</a></h2>
+<p>omniscient has packaged releases. See the <a href="https://github.com/cybercoretech/omniscient/releases/latest">latest release</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="cybermeta"><a class="header" href="#cybermeta">cybermeta</a></h1>
-<p>Public operator reference for the <code>cybermeta</code> task.</p>
+<p>Find and remove what your photos give away.</p>
 <ul>
-<li><a href="updater/cybermeta/overview.html">Overview</a></li>
-<li><a href="updater/cybermeta/install.html">Installation</a></li>
-<li><a href="updater/cybermeta/configuration.html">Configuration</a></li>
-<li><a href="updater/cybermeta/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/cybermeta/control-panel.html">Control Panel</a></li>
-<li><a href="updater/cybermeta/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/cybermeta/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/cybermeta/recovery.html">Recovery and services</a></li>
-<li><a href="updater/cybermeta/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/cybermeta/release-status.html">Release status</a></li>
+<li><a href="#overview-6">Overview</a></li>
+<li><a href="#installation-6">Installation</a></li>
+<li><a href="#configuration-6">Configuration</a></li>
+<li><a href="#cli-and-tui-6">CLI and TUI</a></li>
+<li><a href="#control-panel-6">Control Panel</a></li>
+<li><a href="#themes-and-assets-7">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-6">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-6">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-6">Validation and troubleshooting</a></li>
+<li><a href="#release-status-6">Release status</a></li>
 </ul>
+<h2 id="overview-6"><a class="header" href="#overview-6">Overview</a></h2>
+<p>Photos can carry your location, name, camera serial number, and even an uncropped preview. cybermeta shows you all of it, removes it without re-encoding the picture, and then checks its own work.</p>
+<p>It cleans JPEG, PNG and WebP. It can inspect HEIC, AVIF, TIFF and JPEG XL, but not clean them yet.</p>
+<h2 id="installation-6"><a class="header" href="#installation-6">Installation</a></h2>
+<p>On Linux or macOS:</p>
+<pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/cybercoretech/cybermeta/main/install.sh | sh
+</code></pre>
+<p>The script checks the download’s SHA-256 checksum and installs to <code>~/.local/bin</code>. There is also an <a href="https://cybercoretech.github.io/cybermeta-android-app/">Android app</a>.</p>
+<p>To update through the fleet updater, first set this task’s <code>source</code> in <code>tools/cybercore-consumers.json</code> to your own cybermeta checkout. Then, from the cybercore checkout:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cybermeta           # check only
+python tools/cybercore-update.py --consumer cybermeta --apply   # build and install
+</code></pre>
+<h2 id="configuration-6"><a class="header" href="#configuration-6">Configuration</a></h2>
+<p>There is no settings file. You choose what to keep each time with <code>--keep</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Value</th><th>Kept by default</th><th>Why keep it</th></tr>
+</thead>
+<tbody>
+<tr><td><code>icc</code></td><td>Yes</td><td>Correct colours</td></tr>
+<tr><td><code>orientation</code></td><td>Yes</td><td>Photos stay the right way up</td></tr>
+<tr><td><code>date</code></td><td>No</td><td>Only if the time doesn’t matter to you</td></tr>
+<tr><td><code>none</code></td><td></td><td>Keep nothing but the picture</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cli-and-tui-6"><a class="header" href="#cli-and-tui-6">CLI and TUI</a></h2>
+<pre><code class="language-bash">cybermeta photo.jpg                 # open the TUI
+cybermeta audit photo.jpg           # show what it reveals
+cybermeta scrub photo.jpg           # write a clean copy
+cybermeta scrub photos/ -r          # clean a whole folder
+cybermeta scrub photo.jpg --dry-run # show what would go
+</code></pre>
+<p>In the TUI, <code>X</code> removes everything, <code>g</code> removes the location, <code>p</code> opens presets, <code>s</code> saves a copy and <code>q</code> quits.</p>
+<h2 id="control-panel-6"><a class="header" href="#control-panel-6">Control Panel</a></h2>
+<p>cybermeta has no web panel. Use the TUI or the commands above.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>cybermeta</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-7"><a class="header" href="#themes-and-assets-7">Themes and assets</a></h2>
+<p>The TUI follows your active Cybercore theme. Set <code>CYBERGRID_THEME</code> to use a different one for a single run.</p>
+<h2 id="github-and-repository-status-6"><a class="header" href="#github-and-repository-status-6">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/cybermeta">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cybermeta/issues">Issues</a></li>
+<li><a href="https://github.com/cybercoretech/cybermeta/actions">Automated checks</a></li>
+<li><a href="https://github.com/cybercoretech/cybermeta/releases">Releases</a></li>
+<li><a href="https://cybercoretech.github.io/cybermeta/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<p>It is also on <a href="https://crates.io/crates/cybermeta">crates.io</a>.</p>
+<h2 id="recovery-and-services-6"><a class="header" href="#recovery-and-services-6">Recovery and services</a></h2>
+<p>Applying <code>cybermeta</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/cybermeta</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>It runs no service. Your original photos are safe by default: clean copies are saved as <code>&lt;name&gt;.cybermeta.&lt;ext&gt;</code>. Only <code>--in-place</code> overwrites the original.</p>
+<h2 id="validation-and-troubleshooting-6"><a class="header" href="#validation-and-troubleshooting-6">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>It refuses to write a file:</strong> something private would have been left in, and the message says what.</li>
+<li><strong>HEIC photos are refused:</strong> set your phone to save JPEG, or convert the photo first.</li>
+<li><strong>Motion photos:</strong> removing only the location keeps the video, which can hold its own location. Use a full scrub.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="#recovery-and-validation">recovery and validation</a>.</p>
+<h2 id="release-status-6"><a class="header" href="#release-status-6">Release status</a></h2>
+<p>cybermeta has packaged releases. See the <a href="https://github.com/cybercoretech/cybermeta/releases/latest">latest release</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="cybervault"><a class="header" href="#cybervault">cybervault</a></h1>
-<p>Public operator reference for the <code>cybervault</code> task.</p>
+<p>An encrypted vault for passwords and other secrets.</p>
 <ul>
-<li><a href="updater/cybervault/overview.html">Overview</a></li>
-<li><a href="updater/cybervault/install.html">Installation</a></li>
-<li><a href="updater/cybervault/configuration.html">Configuration</a></li>
-<li><a href="updater/cybervault/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/cybervault/control-panel.html">Control Panel</a></li>
-<li><a href="updater/cybervault/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/cybervault/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/cybervault/recovery.html">Recovery and services</a></li>
-<li><a href="updater/cybervault/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/cybervault/release-status.html">Release status</a></li>
+<li><a href="#overview-7">Overview</a></li>
+<li><a href="#installation-7">Installation</a></li>
+<li><a href="#configuration-7">Configuration</a></li>
+<li><a href="#cli-and-tui-7">CLI and TUI</a></li>
+<li><a href="#control-panel-7">Control Panel</a></li>
+<li><a href="#themes-and-assets-8">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-7">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-7">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-7">Validation and troubleshooting</a></li>
+<li><a href="#release-status-7">Release status</a></li>
 </ul>
+<h2 id="overview-7"><a class="header" href="#overview-7">Overview</a></h2>
+<p>cybervault keeps secrets in one encrypted file, unlocked with a master password. It protects them if someone gets hold of the file, such as from a stolen disk or a leaked backup.</p>
+<p>It can’t protect you from malware or a keylogger on a computer where you unlock it.</p>
+<h2 id="installation-7"><a class="header" href="#installation-7">Installation</a></h2>
+<p>On Linux or macOS:</p>
+<pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/cybercoretech/cybervault/main/install.sh | sh
+cybervault init   # create your vault
+</code></pre>
+<p>The script checks the download’s SHA-256 checksum and installs to <code>~/.local/bin</code>. Install <a href="https://github.com/cybercoretech/keysmith">Keysmith</a> too if you want to generate passwords inside cybervault.</p>
+<p>To update through the fleet updater, first set this task’s <code>source</code> in <code>tools/cybercore-consumers.json</code> to your own cybervault checkout. Then, from the cybercore checkout:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cybervault           # check only
+python tools/cybercore-update.py --consumer cybervault --apply   # build and install
+</code></pre>
+<h2 id="configuration-7"><a class="header" href="#configuration-7">Configuration</a></h2>
+<p>There is no settings file. The vault is <code>~/.local/share/cybervault/vault.cvlt</code>, and only your user account can read it.</p>
+<h2 id="cli-and-tui-7"><a class="header" href="#cli-and-tui-7">CLI and TUI</a></h2>
+<pre><code class="language-bash">cybervault                      # open the TUI
+cybervault add github           # save a secret
+cybervault get github --copy    # copy it without showing it
+cybervault list                 # names, dates and notes only
+cybervault remove github
+</code></pre>
+<p>Each command asks for the master password. The TUI asks once and stays unlocked until you quit.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/</code></td><td>Filter</td></tr>
+<tr><td><code>v</code></td><td>Show or hide a secret</td></tr>
+<tr><td><code>c</code></td><td>Copy it</td></tr>
+<tr><td><code>a</code> / <code>d</code></td><td>Add / remove</td></tr>
+<tr><td><code>q</code></td><td>Quit</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="control-panel-7"><a class="header" href="#control-panel-7">Control Panel</a></h2>
+<p>cybervault has no web panel, on purpose. Its optional <code>cybervault bridge</code> lets Holodrive on the same computer add a secret, but never read one.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>cybervault</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-8"><a class="header" href="#themes-and-assets-8">Themes and assets</a></h2>
+<p>The TUI uses your active Cybercore theme. Set <code>CYBERGRID_THEME</code> to use a different one for a single run.</p>
+<h2 id="github-and-repository-status-7"><a class="header" href="#github-and-repository-status-7">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/cybervault">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cybervault/issues">Issues</a></li>
+<li><a href="https://github.com/cybercoretech/cybervault/actions">Automated checks</a></li>
+<li><a href="https://github.com/cybercoretech/cybervault/releases">Releases</a></li>
+<li><a href="https://cybercoretech.github.io/cybervault/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services-7"><a class="header" href="#recovery-and-services-7">Recovery and services</a></h2>
+<p>Applying <code>cybervault</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/cybervault</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>Rolling back the program does not touch your vault. Back up the vault file yourself.</p>
+<blockquote>
+<p><strong>There is no way to recover a forgotten master password.</strong></p>
+</blockquote>
+<p>It runs no background service. <code>cybervault bridge</code> stops after five minutes without a request.</p>
+<h2 id="validation-and-troubleshooting-7"><a class="header" href="#validation-and-troubleshooting-7">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>Copying doesn’t work on Linux:</strong> it needs <code>wl-copy</code>, so it works on Wayland but not X11.</li>
+<li><strong>Generating a password fails:</strong> install Keysmith and check it is on your <code>PATH</code>.</li>
+<li><strong>Changing the master password:</strong> there is no command for this yet.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="#recovery-and-validation">recovery and validation</a>.</p>
+<h2 id="release-status-7"><a class="header" href="#release-status-7">Release status</a></h2>
+<p>cybervault has packaged releases. See the <a href="https://github.com/cybercoretech/cybervault/releases/latest">latest release</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="theme-studio"><a class="header" href="#theme-studio">theme-studio</a></h1>
-<p>Public operator reference for the <code>theme-studio</code> task.</p>
+<p>Create and preview Cybercore themes in your browser.</p>
 <ul>
-<li><a href="updater/theme-studio/overview.html">Overview</a></li>
-<li><a href="updater/theme-studio/install.html">Installation</a></li>
-<li><a href="updater/theme-studio/configuration.html">Configuration</a></li>
-<li><a href="updater/theme-studio/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/theme-studio/control-panel.html">Control Panel</a></li>
-<li><a href="updater/theme-studio/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/theme-studio/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/theme-studio/recovery.html">Recovery and services</a></li>
-<li><a href="updater/theme-studio/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/theme-studio/release-status.html">Release status</a></li>
+<li><a href="#overview-8">Overview</a></li>
+<li><a href="#installation-8">Installation</a></li>
+<li><a href="#configuration-8">Configuration</a></li>
+<li><a href="#cli-and-tui-8">CLI and TUI</a></li>
+<li><a href="#control-panel-8">Control Panel</a></li>
+<li><a href="#themes-and-assets-9">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-8">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-8">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-8">Validation and troubleshooting</a></li>
+<li><a href="#release-status-8">Release status</a></li>
 </ul>
+<h2 id="overview-8"><a class="header" href="#overview-8">Overview</a></h2>
+<p>Theme Studio is a local web app for making themes. It has a searchable library, live previews, contrast checks, undo and redo, and import and export. Themes you save are available straight away in every app that uses the shared Cybercore catalog.</p>
+<h2 id="installation-8"><a class="header" href="#installation-8">Installation</a></h2>
+<p>It lives in the cybercore repository:</p>
+<pre><code class="language-bash">git clone https://github.com/cybercoretech/cybercore.git
+cd cybercore
+cargo run -p cybercore-theme-studio
+# then open http://127.0.0.1:8761
+</code></pre>
+<p>Or install it from crates.io:</p>
+<pre><code class="language-bash">cargo install cybercore-theme-studio
+</code></pre>
+<p>To update through the fleet updater, from the cybercore checkout:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer theme-studio           # check only
+python tools/cybercore-update.py --consumer theme-studio --apply   # build and install
+</code></pre>
+<h2 id="configuration-8"><a class="header" href="#configuration-8">Configuration</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Variable</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>CYBERCORE_THEME_STUDIO_BIND</code></td><td><code>127.0.0.1:8761</code></td><td>Address and port</td></tr>
+<tr><td><code>CYBERCORE_CONFIG_DIR</code></td><td><code>~/.config/cybercore</code></td><td>Where themes are saved</td></tr>
+</tbody>
+</table>
+</div>
+<p>The dashboard can also show GitHub, Cloudflare and PageSpeed data. Those connections are optional and are set up in the <a href="https://github.com/cybercoretech/cybercore/tree/main/theme-studio">Theme Studio README</a>.</p>
+<h2 id="cli-and-tui-8"><a class="header" href="#cli-and-tui-8">CLI and TUI</a></h2>
+<p>Theme Studio has no TUI. Start <code>cybercore-theme-studio</code>, then work in the browser. <code>Ctrl+Z</code> undoes and <code>Ctrl+Shift+Z</code> redoes.</p>
+<h2 id="control-panel-8"><a class="header" href="#control-panel-8">Control Panel</a></h2>
+<p>Theme Studio is itself a web app, at <code>http://127.0.0.1:8761</code>.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>theme-studio</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-9"><a class="header" href="#themes-and-assets-9">Themes and assets</a></h2>
+<p>This is where Cybercore themes are made. You can edit colours for dark and light versions, fonts, spacing, corners and motion. <strong>Add collection to my library</strong> copies a whole theme family for you to change, and leaves the originals alone.</p>
+<p>To look through the published themes without installing anything, use the <a href="../theme-chooser.html">theme chooser</a>.</p>
+<h2 id="github-and-repository-status-8"><a class="header" href="#github-and-repository-status-8">GitHub and repository status</a></h2>
+<p>Its code is in the <code>theme-studio</code> folder of the cybercore repository:</p>
+<ul>
+<li><a href="https://github.com/cybercoretech/cybercore/tree/main/theme-studio">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cybercore/issues">Issues</a></li>
+<li><a href="https://github.com/cybercoretech/cybercore/actions">Automated checks</a></li>
+<li><a href="https://crates.io/crates/cybercore-theme-studio">crates.io</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services-8"><a class="header" href="#recovery-and-services-8">Recovery and services</a></h2>
+<p>Applying <code>theme-studio</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.cargo-target/release/cybercore-theme-studio</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>After an update, the updater restarts the <code>cybercore-theme-studio.service</code> user service. The repository does not include that service file, so create it first if you want Theme Studio to run in the background.</p>
+<p>Export themes you care about, so you have a copy outside the config folder.</p>
+<h2 id="validation-and-troubleshooting-8"><a class="header" href="#validation-and-troubleshooting-8">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>The page won’t open:</strong> use <code>127.0.0.1</code> or a name ending in <code>.localhost</code>. Other addresses are refused.</li>
+<li><strong>The port is in use:</strong> set <code>CYBERCORE_THEME_STUDIO_BIND</code>.</li>
+<li><strong>Another app doesn’t show your theme:</strong> check that both use the same config folder.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="#recovery-and-validation">recovery and validation</a>.</p>
+<h2 id="release-status-8"><a class="header" href="#release-status-8">Release status</a></h2>
+<p>Theme Studio is published on <a href="https://crates.io/crates/cybercore-theme-studio">crates.io</a>, which shows the current version.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="cyberdeck-hub-themes"><a class="header" href="#cyberdeck-hub-themes">cyberdeck-hub-themes</a></h1>
-<p>Public operator reference for the <code>cyberdeck-hub-themes</code> task.</p>
+<p>The updater task for cyberdeck-hub’s theme sync.</p>
 <ul>
-<li><a href="updater/cyberdeck-hub-themes/overview.html">Overview</a></li>
-<li><a href="updater/cyberdeck-hub-themes/install.html">Installation</a></li>
-<li><a href="updater/cyberdeck-hub-themes/configuration.html">Configuration</a></li>
-<li><a href="updater/cyberdeck-hub-themes/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/cyberdeck-hub-themes/control-panel.html">Control Panel</a></li>
-<li><a href="updater/cyberdeck-hub-themes/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/cyberdeck-hub-themes/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/cyberdeck-hub-themes/recovery.html">Recovery and services</a></li>
-<li><a href="updater/cyberdeck-hub-themes/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/cyberdeck-hub-themes/release-status.html">Release status</a></li>
+<li><a href="#overview-9">Overview</a></li>
+<li><a href="#installation-9">Installation</a></li>
+<li><a href="#configuration-9">Configuration</a></li>
+<li><a href="#cli-and-tui-9">CLI and TUI</a></li>
+<li><a href="#control-panel-9">Control Panel</a></li>
+<li><a href="#themes-and-assets-10">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-9">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-9">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-9">Validation and troubleshooting</a></li>
+<li><a href="#release-status-9">Release status</a></li>
 </ul>
+<h2 id="overview-9"><a class="header" href="#overview-9">Overview</a></h2>
+<p>This is a sync task, not an app. It runs a script in the <a href="#cyberdeck-hub">cyberdeck-hub</a> source that refreshes the hub’s copy of the Cybercore themes.</p>
+<blockquote>
+<p><strong>Not usable from a fresh clone yet.</strong> The sync script isn’t in the public cyberdeck-hub repository. You don’t need it to use themes: the hub reads the shared theme catalog directly.</p>
+</blockquote>
+<h2 id="installation-9"><a class="header" href="#installation-9">Installation</a></h2>
+<p>There is nothing to install. Set up <a href="#installation-1">cyberdeck-hub</a> to get the hub and its themes.</p>
+<h2 id="configuration-9"><a class="header" href="#configuration-9">Configuration</a></h2>
+<p>The task has no settings. The updater looks for the hub source at <code>../../core/cyberdeck-hub</code>, and allows uncommitted changes only in the files the sync itself writes.</p>
+<h2 id="cli-and-tui-9"><a class="header" href="#cli-and-tui-9">CLI and TUI</a></h2>
+<p>It has no releases. Theme changes reach people through the hub’s own source.</p>
+<h2 id="control-panel-9"><a class="header" href="#control-panel-9">Control Panel</a></h2>
+<p>This task has no panel of its own.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>cyberdeck-hub-themes</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-10"><a class="header" href="#themes-and-assets-10">Themes and assets</a></h2>
+<p>There is no TUI for this task. With the script in place, run it from the cybercore checkout:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cyberdeck-hub-themes           # check only
+python tools/cybercore-update.py --consumer cyberdeck-hub-themes --apply   # sync
+</code></pre>
+<p>The check only confirms that the hub source is there and clean. It does not check for the script.</p>
+<h2 id="github-and-repository-status-9"><a class="header" href="#github-and-repository-status-9">GitHub and repository status</a></h2>
+<p>The themes come from the cybercore repository, which is the single source for all Cybercore palettes. To pick or change a theme in the hub, use its theme menu or <a href="#theme-studio">Theme Studio</a>.</p>
+<h2 id="recovery-and-services-9"><a class="header" href="#recovery-and-services-9">Recovery and services</a></h2>
+<p>It works on the hub’s repository:</p>
+<ul>
+<li><a href="https://github.com/cybercoretech/cyberdeck-hub">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cyberdeck-hub/issues">Issues</a></li>
+<li><a href="https://cybercoretech.github.io/cyberdeck-hub/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="validation-and-troubleshooting-9"><a class="header" href="#validation-and-troubleshooting-9">Validation and troubleshooting</a></h2>
+<p>A sync changes source files and does not install a program, so <strong>Rollback</strong> doesn’t apply. Review the change with <code>git diff</code> in the hub source, and undo it with git if you don’t want it. No service is restarted.</p>
+<h2 id="release-status-9"><a class="header" href="#release-status-9">Release status</a></h2>
+<ul>
+<li><strong>The script can’t be found:</strong> you have the public version of the hub, which doesn’t include it.</li>
+<li><strong><code>BLOCKED</code>:</strong> commit or set aside other changes in the hub source first.</li>
+</ul>
+<p>See <a href="#recovery-and-validation">recovery and validation</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="dwcode-favicons-themes"><a class="header" href="#dwcode-favicons-themes">dwcode-favicons-themes</a></h1>
-<p>Public operator reference for the <code>dwcode-favicons-themes</code> task.</p>
+<p>Copies the Cybercore themes into a second DWCode checkout.</p>
 <ul>
-<li><a href="updater/dwcode-favicons-themes/overview.html">Overview</a></li>
-<li><a href="updater/dwcode-favicons-themes/install.html">Installation</a></li>
-<li><a href="updater/dwcode-favicons-themes/configuration.html">Configuration</a></li>
-<li><a href="updater/dwcode-favicons-themes/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/dwcode-favicons-themes/control-panel.html">Control Panel</a></li>
-<li><a href="updater/dwcode-favicons-themes/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/dwcode-favicons-themes/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/dwcode-favicons-themes/recovery.html">Recovery and services</a></li>
-<li><a href="updater/dwcode-favicons-themes/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/dwcode-favicons-themes/release-status.html">Release status</a></li>
+<li><a href="#overview-10">Overview</a></li>
+<li><a href="#installation-10">Installation</a></li>
+<li><a href="#configuration-10">Configuration</a></li>
+<li><a href="#cli-and-tui-10">CLI and TUI</a></li>
+<li><a href="#control-panel-10">Control Panel</a></li>
+<li><a href="#themes-and-assets-11">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-10">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-10">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-10">Validation and troubleshooting</a></li>
+<li><a href="#release-status-10">Release status</a></li>
 </ul>
+<h2 id="overview-10"><a class="header" href="#overview-10">Overview</a></h2>
+<p>This is a sync task, not an app. It does the same job as <a href="#dwcode-themes">dwcode-themes</a>, but in a second checkout of the DWCode repository, kept in a folder called <code>dwcode-favicons</code>.</p>
+<p>If you have only one DWCode checkout, you don’t need this task.</p>
+<h2 id="installation-10"><a class="header" href="#installation-10">Installation</a></h2>
+<p>Python 3 is all it needs. The script finds the themes by folder position, so keep this layout:</p>
+<pre><code class="language-text">Cybercore/
+├── framework/cybercore
+└── tooling/dwcode-favicons
+</code></pre>
+<pre><code class="language-bash">mkdir -p Cybercore/framework Cybercore/tooling
+git clone https://github.com/cybercoretech/cybercore.git Cybercore/framework/cybercore
+git clone https://github.com/cybercoretech/dwcode.git Cybercore/tooling/dwcode-favicons
+</code></pre>
+<h2 id="configuration-10"><a class="header" href="#configuration-10">Configuration</a></h2>
+<p>There are no settings. It reads and writes fixed places:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Path</th></tr>
+</thead>
+<tbody>
+<tr><td>Reads</td><td><code>framework/cybercore/schema/themes</code></td></tr>
+<tr><td>Writes</td><td><code>tooling/dwcode-favicons/src/data/themes.json</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>It also adds DWCode’s own themes from <code>packs/dwcode-core/themes</code>, and copies the Cybercore licence.</p>
+<h2 id="cli-and-tui-10"><a class="header" href="#cli-and-tui-10">CLI and TUI</a></h2>
+<p>The task has no releases. <code>dwcode-favicons</code> is a working folder, not a separate project, and DWCode’s releases come from its main repository.</p>
+<h2 id="control-panel-10"><a class="header" href="#control-panel-10">Control Panel</a></h2>
+<p>This task has no panel of its own.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>dwcode-favicons-themes</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-11"><a class="header" href="#themes-and-assets-11">Themes and assets</a></h2>
+<p>There is no TUI for this task. Run it from the cybercore checkout:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer dwcode-favicons-themes           # check only
+python tools/cybercore-update.py --consumer dwcode-favicons-themes --apply   # sync
+</code></pre>
+<p>Or run the script directly in the DWCode checkout. It prints how many themes it exported:</p>
+<pre><code class="language-bash">python tools/sync-cybercore-themes.py
+</code></pre>
+<h2 id="github-and-repository-status-10"><a class="header" href="#github-and-repository-status-10">GitHub and repository status</a></h2>
+<p>Each Cybercore palette becomes a DWCode theme that colours both the window and the code. Only this checkout changes. Run <a href="#dwcode-themes">dwcode-themes</a> for the main one.</p>
+<h2 id="recovery-and-services-10"><a class="header" href="#recovery-and-services-10">Recovery and services</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/dwcode">DWCode source code</a></li>
+<li><a href="https://github.com/cybercoretech/dwcode/blob/main/tools/sync-cybercore-themes.py">The sync script</a></li>
+<li><a href="https://github.com/cybercoretech/dwcode/issues">Issues</a></li>
+<li><a href="https://dwcode.pages.dev">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>T</code> shows theme health and <code>D</code> shows local changes.</p>
+<h2 id="validation-and-troubleshooting-10"><a class="header" href="#validation-and-troubleshooting-10">Validation and troubleshooting</a></h2>
+<p>A sync changes source files and does not install a program, so <strong>Rollback</strong> doesn’t apply. Review the change with <code>git diff</code>, and undo it with git if you don’t want it. No service is restarted.</p>
+<h2 id="release-status-10"><a class="header" href="#release-status-10">Release status</a></h2>
+<ul>
+<li><strong>No themes were exported:</strong> check the folder layout above.</li>
+<li><strong><code>BLOCKED</code>:</strong> the checkout is missing or has other uncommitted changes.</li>
+<li><strong>Check the result:</strong> <code>git diff --stat</code> in the DWCode checkout shows whether <code>src/data/themes.json</code> changed.</li>
+</ul>
+<p>See <a href="#recovery-and-validation">recovery and validation</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="dwcode-themes"><a class="header" href="#dwcode-themes">dwcode-themes</a></h1>
-<p>Public operator reference for the <code>dwcode-themes</code> task.</p>
+<p>Copies the Cybercore themes into DWCode.</p>
 <ul>
-<li><a href="updater/dwcode-themes/overview.html">Overview</a></li>
-<li><a href="updater/dwcode-themes/install.html">Installation</a></li>
-<li><a href="updater/dwcode-themes/configuration.html">Configuration</a></li>
-<li><a href="updater/dwcode-themes/cli-tui.html">CLI and TUI</a></li>
-<li><a href="updater/dwcode-themes/control-panel.html">Control Panel</a></li>
-<li><a href="updater/dwcode-themes/themes-assets.html">Themes and assets</a></li>
-<li><a href="updater/dwcode-themes/github-repository.html">GitHub and repository status</a></li>
-<li><a href="updater/dwcode-themes/recovery.html">Recovery and services</a></li>
-<li><a href="updater/dwcode-themes/validation.html">Validation and troubleshooting</a></li>
-<li><a href="updater/dwcode-themes/release-status.html">Release status</a></li>
+<li><a href="#overview-11">Overview</a></li>
+<li><a href="#installation-11">Installation</a></li>
+<li><a href="#configuration-11">Configuration</a></li>
+<li><a href="#cli-and-tui-11">CLI and TUI</a></li>
+<li><a href="#control-panel-11">Control Panel</a></li>
+<li><a href="#themes-and-assets-12">Themes and assets</a></li>
+<li><a href="#github-and-repository-status-11">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services-11">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting-11">Validation and troubleshooting</a></li>
+<li><a href="#release-status-11">Release status</a></li>
 </ul>
+<h2 id="overview-11"><a class="header" href="#overview-11">Overview</a></h2>
+<p>This is a sync task, not an app. It copies the Cybercore themes into <a href="https://dwcode.pages.dev">DWCode</a>, Cybercore’s desktop code editor, so the editor offers the same colours as the other apps.</p>
+<h2 id="installation-11"><a class="header" href="#installation-11">Installation</a></h2>
+<p>Python 3 is all it needs. The script finds the themes by folder position, so keep this layout:</p>
+<pre><code class="language-text">Cybercore/
+├── framework/cybercore
+└── tooling/dwcode
+</code></pre>
+<pre><code class="language-bash">mkdir -p Cybercore/framework Cybercore/tooling
+git clone https://github.com/cybercoretech/cybercore.git Cybercore/framework/cybercore
+git clone https://github.com/cybercoretech/dwcode.git Cybercore/tooling/dwcode
+</code></pre>
+<h2 id="configuration-11"><a class="header" href="#configuration-11">Configuration</a></h2>
+<p>There are no settings. It reads and writes fixed places:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Path</th></tr>
+</thead>
+<tbody>
+<tr><td>Reads</td><td><code>framework/cybercore/schema/themes</code></td></tr>
+<tr><td>Writes</td><td><code>tooling/dwcode/src/data/themes.json</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>It also adds DWCode’s own themes from <code>packs/dwcode-core/themes</code>, and copies the Cybercore licence.</p>
+<h2 id="cli-and-tui-11"><a class="header" href="#cli-and-tui-11">CLI and TUI</a></h2>
+<p>The task has no releases. New themes reach people in the next <a href="https://github.com/cybercoretech/dwcode/releases">DWCode release</a>.</p>
+<h2 id="control-panel-11"><a class="header" href="#control-panel-11">Control Panel</a></h2>
+<p>This task has no panel of its own.</p>
+<p>The updater’s own <a href="#updater-control-panel">Control Panel</a> lists it as <code>dwcode-themes</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets-12"><a class="header" href="#themes-and-assets-12">Themes and assets</a></h2>
+<p>There is no TUI for this task. Run it from the cybercore checkout:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer dwcode-themes           # check only
+python tools/cybercore-update.py --consumer dwcode-themes --apply   # sync
+</code></pre>
+<p>Or run the script directly in the DWCode checkout. It prints how many themes it exported:</p>
+<pre><code class="language-bash">python tools/sync-cybercore-themes.py
+</code></pre>
+<h2 id="github-and-repository-status-11"><a class="header" href="#github-and-repository-status-11">GitHub and repository status</a></h2>
+<p>Each Cybercore palette becomes a DWCode theme that colours both the window and the code. DWCode shows the new set the next time it is built.</p>
+<h2 id="recovery-and-services-11"><a class="header" href="#recovery-and-services-11">Recovery and services</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/dwcode">DWCode source code</a></li>
+<li><a href="https://github.com/cybercoretech/dwcode/blob/main/tools/sync-cybercore-themes.py">The sync script</a></li>
+<li><a href="https://github.com/cybercoretech/dwcode/issues">Issues</a></li>
+<li><a href="https://dwcode.pages.dev">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>T</code> shows theme health and <code>D</code> shows local changes.</p>
+<h2 id="validation-and-troubleshooting-11"><a class="header" href="#validation-and-troubleshooting-11">Validation and troubleshooting</a></h2>
+<p>A sync changes source files and does not install a program, so <strong>Rollback</strong> doesn’t apply. Review the change with <code>git diff</code>, and undo it with git if you don’t want it. No service is restarted.</p>
+<h2 id="release-status-11"><a class="header" href="#release-status-11">Release status</a></h2>
+<ul>
+<li><strong>No themes were exported:</strong> check the folder layout above.</li>
+<li><strong><code>BLOCKED</code>:</strong> the checkout is missing or has other uncommitted changes.</li>
+<li><strong>Check the result:</strong> <code>git diff --stat</code> in the DWCode checkout shows whether <code>src/data/themes.json</code> changed.</li>
+</ul>
+<p>See <a href="#recovery-and-validation">recovery and validation</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="betterjs"><a class="header" href="#betterjs">BetterJS</a></h1>
 <p>BetterJS is a set of small TypeScript packages for everyday JavaScript and TypeScript work, built on one idea: a function that can fail should say so in its type. Anything that can fail returns the same <code>Result</code>, so validation, retries, timeouts, date parsing, HTTP calls and route handlers all chain the same way, without try/catch.</p>
