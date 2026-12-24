@@ -2,7 +2,7 @@
 
 All notable changes to `cybercore` are documented in this file.
 
-## 🚧 Unreleased
+## 🚢 [0.8.5] - 2026-12-23
 
 ### ✨ Added
 - `cybercore.brand` pack and theme-aware brand assets. SVGs are recoloured by
