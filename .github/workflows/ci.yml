@@ -57,6 +57,12 @@ jobs:
           python tools/generate-github-wiki.py --output "$RUNNER_TEMP/cybercore-wiki"
           python tools/generate-github-wiki.py --output "$RUNNER_TEMP/cybercore-wiki" --check
 
+      - name: Check the public documentation book
+        run: |
+          python -m unittest tools/tests/test_check_public_docs.py
+          python tools/check-public-docs.py
+          python tools/verify-public-docs.py
+
       - name: Check
         run: cargo check --workspace --all-targets --all-features
 
