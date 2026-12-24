@@ -113,11 +113,15 @@ def process_consumer(item: dict[str, Any], apply: bool) -> str:
         print(f"READY {item['name']}: would update dependencies, build, and install")
         return "ready"
 
-    if "cybercore" in dependency_text:
+    dependencies = {entry["name"] for entry in info["package"]["dependencies"]}
+    if "cybercore" in dependencies:
         command(["cargo", "update", "-p", "cybercore"], cwd=source)
     build_args = ["cargo", "build", "--release", "--locked", "--package", item["package"]]
-    if item.get("features"):
-        build_args.extend(["--features", ",".join(item["features"])])
+    # Cargo refuses "crate/feature" for a crate the package does not depend on.
+    features = [name for name in item.get("features", [])
+                if "/" not in name or name.split("/")[0] in dependencies]
+    if features:
+        build_args.extend(["--features", ",".join(features)])
     command(build_args, cwd=source)
     binary = info["target_directory"] / "release" / item["binary"]
     if not binary.is_file():

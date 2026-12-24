@@ -545,11 +545,8 @@ impl Engine {
             status: TaskStatus::Running,
             message: "building release binary".into(),
         });
-        let manifest = source.join("Cargo.toml");
-        if fs::read_to_string(&manifest)
-            .map(|contents| contents.contains("cybercore"))
-            .unwrap_or(false)
-        {
+        let dependencies = self.dependencies(&source, &item.package);
+        if dependencies.iter().any(|name| name == "cybercore") {
             if let Err(error) = self.command(
                 &source,
                 "cargo",
@@ -570,9 +567,10 @@ impl Engine {
             "--package".into(),
             item.package.clone(),
         ];
-        if !item.features.is_empty() {
+        let features = applicable_features(&item.features, &dependencies);
+        if !features.is_empty() {
             args.push("--features".into());
-            args.push(item.features.join(","));
+            args.push(features.join(","));
         }
         if let Err(error) = self.command(&source, "cargo", &args) {
             return self.finish(
@@ -854,15 +852,36 @@ impl Engine {
         }
     }
 
-    fn target_directory(&self, source: &Path) -> PathBuf {
+    fn cargo_metadata(&self, source: &Path) -> Option<serde_json::Value> {
         let output = Command::new("cargo")
             .args(["metadata", "--manifest-path"])
             .arg(source.join("Cargo.toml"))
             .args(["--format-version", "1", "--no-deps"])
             .output()
-            .ok();
-        output
-            .and_then(|output| serde_json::from_slice::<serde_json::Value>(&output.stdout).ok())
+            .ok()?;
+        serde_json::from_slice(&output.stdout).ok()
+    }
+
+    /// Names of the crates a package depends on directly.
+    fn dependencies(&self, source: &Path, package: &str) -> Vec<String> {
+        self.cargo_metadata(source)
+            .and_then(|data| {
+                let package = data["packages"]
+                    .as_array()?
+                    .iter()
+                    .find(|item| item["name"] == package)?;
+                let names = package["dependencies"].as_array()?.iter();
+                Some(
+                    names
+                        .filter_map(|item| item["name"].as_str().map(str::to_string))
+                        .collect(),
+                )
+            })
+            .unwrap_or_default()
+    }
+
+    fn target_directory(&self, source: &Path) -> PathBuf {
+        self.cargo_metadata(source)
             .and_then(|data| data.get("target_directory")?.as_str().map(PathBuf::from))
             .unwrap_or_else(|| source.join("target"))
     }
@@ -884,6 +903,19 @@ impl Engine {
             })
         }
     }
+}
+
+/// Drops `crate/feature` entries for crates the package does not depend on,
+/// because cargo refuses to build with them.
+fn applicable_features(features: &[String], dependencies: &[String]) -> Vec<String> {
+    features
+        .iter()
+        .filter(|feature| match feature.split_once('/') {
+            Some((name, _)) => dependencies.iter().any(|item| item == name),
+            None => true,
+        })
+        .cloned()
+        .collect()
 }
 
 fn task_status_label(status: TaskStatus) -> &'static str {
