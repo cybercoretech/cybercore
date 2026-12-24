@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../theme/cybercore-ab4a5456.css">
+        <link rel="stylesheet" href="../../theme/cybercore-2e1e8e65.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-d78249ca.js";
+            window.path_to_searchindex_js = "../../searchindex-e3951f4a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-f7a65dd1.js"></script>
@@ -179,19 +179,91 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="cyberplug"><a class="header" href="#cyberplug">cyberplug</a></h1>
-<p>Public operator reference for the <code>cyberplug</code> task.</p>
+<p>A terminal plugin manager for Omarchy’s Quattro shell.</p>
 <ul>
-<li><a href="overview.html">Overview</a></li>
-<li><a href="install.html">Installation</a></li>
-<li><a href="configuration.html">Configuration</a></li>
-<li><a href="cli-tui.html">CLI and TUI</a></li>
-<li><a href="control-panel.html">Control Panel</a></li>
-<li><a href="themes-assets.html">Themes and assets</a></li>
-<li><a href="github-repository.html">GitHub and repository status</a></li>
-<li><a href="recovery.html">Recovery and services</a></li>
-<li><a href="validation.html">Validation and troubleshooting</a></li>
-<li><a href="release-status.html">Release status</a></li>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#configuration">Configuration</a></li>
+<li><a href="#cli-and-tui">CLI and TUI</a></li>
+<li><a href="#control-panel">Control Panel</a></li>
+<li><a href="#themes-and-assets">Themes and assets</a></li>
+<li><a href="#github-and-repository-status">GitHub and repository status</a></li>
+<li><a href="#recovery-and-services">Recovery and services</a></li>
+<li><a href="#validation-and-troubleshooting">Validation and troubleshooting</a></li>
+<li><a href="#release-status">Release status</a></li>
 </ul>
+<h2 id="overview"><a class="header" href="#overview">Overview</a></h2>
+<p>cyberplug finds, installs, enables, configures and updates Omarchy shell plugins from the keyboard. It comes as a bar widget and runs the real <code>omarchy plugin</code> command for every change.</p>
+<h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
+<p>You need Omarchy with the Quattro shell, and Rust:</p>
+<pre><code class="language-bash">omarchy plugin add https://github.com/cybercoretech/cyberplug.git --enable
+</code></pre>
+<p>Then click the plug icon on the bar. The first click builds the program, and later clicks are instant.</p>
+<p>To run it from any terminal too:</p>
+<pre><code class="language-bash">git clone https://github.com/cybercoretech/cyberplug.git
+cd cyberplug
+./install.sh --local-bin
+</code></pre>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../integrations/cyberplug</code>:</p>
+<pre><code class="language-bash">python tools/cybercore-update.py --consumer cyberplug           # check only
+python tools/cybercore-update.py --consumer cyberplug --apply   # build and install
+</code></pre>
+<h2 id="configuration"><a class="header" href="#configuration">Configuration</a></h2>
+<ul>
+<li><strong>Your full setup:</strong> <code>~/.config/cyberplug/profile.json</code>, written when you export a profile.</li>
+<li><strong>Plugin settings:</strong> <code>~/.config/cyberplug/settings.json</code>. Press <code>s</code> on a plugin to change them.</li>
+</ul>
+<h2 id="cli-and-tui"><a class="header" href="#cli-and-tui">CLI and TUI</a></h2>
+<pre><code class="language-bash">cyberplug              # list of installed plugins
+cyberplug --discover   # browse the community registry
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/</code></td><td>Filter</td></tr>
+<tr><td><code>a</code></td><td>Add a plugin by git address</td></tr>
+<tr><td><code>e</code> / <code>d</code></td><td>Enable / disable</td></tr>
+<tr><td><code>x</code></td><td>Remove, after confirming</td></tr>
+<tr><td><code>s</code></td><td>Plugin settings</td></tr>
+<tr><td><code>Shift+D</code></td><td>Discover new plugins</td></tr>
+<tr><td><code>P</code></td><td>Export or import your setup</td></tr>
+<tr><td><code>u</code> / <code>U</code></td><td>Update one / update all</td></tr>
+<tr><td><code>q</code></td><td>Quit</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="control-panel"><a class="header" href="#control-panel">Control Panel</a></h2>
+<p>cyberplug has no web panel. The bar icon opens its TUI.</p>
+<p>The updater’s own <a href="../../control-panel.html">Control Panel</a> lists it as <code>cyberplug</code>. From a cybercore checkout:</p>
+<pre><code class="language-bash">CYBERCORE_ROOT="$PWD" cargo run -p cybercore-update-panel
+# then open http://127.0.0.1:8790
+</code></pre>
+<h2 id="themes-and-assets"><a class="header" href="#themes-and-assets">Themes and assets</a></h2>
+<p>cyberplug does not use the shared Cybercore theme catalog, so theme changes there don’t affect it.</p>
+<h2 id="github-and-repository-status"><a class="header" href="#github-and-repository-status">GitHub and repository status</a></h2>
+<ul>
+<li><a href="https://github.com/cybercoretech/cyberplug">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/cyberplug/issues">Issues</a></li>
+<li><a href="https://github.com/cybercoretech/cyberplug/actions">Automated checks</a></li>
+<li><a href="https://cybercoretech.github.io/cyberplug/">Project site</a></li>
+</ul>
+<p>In the updater’s TUI, <code>G</code> shows the GitHub status and <code>D</code> shows local changes.</p>
+<h2 id="recovery-and-services"><a class="header" href="#recovery-and-services">Recovery and services</a></h2>
+<p>Applying <code>cyberplug</code> from the updater’s TUI or Control Panel first saves the installed program (<code>~/.local/bin/cyberplug</code>) as a backup next to it, and <strong>Rollback</strong> restores that copy. The Python command does not make a backup.</p>
+<p>It runs no service. The bar widget keeps its own copy of the program, so update the plugin from Omarchy as well.</p>
+<p>To move or restore your plugins, press <code>P</code> to export a profile, then import it later.</p>
+<h2 id="validation-and-troubleshooting"><a class="header" href="#validation-and-troubleshooting">Validation and troubleshooting</a></h2>
+<ul>
+<li><strong>The first click is slow:</strong> it is building the program, which needs Rust.</li>
+<li><strong>Discover is out of date:</strong> press <code>r</code> to refresh. Offline, it shows the last saved list.</li>
+<li><strong><code>d</code> disabled a plugin by mistake:</strong> Discover is <code>Shift+D</code>. Press <code>e</code> to enable the plugin again.</li>
+</ul>
+<p>If the updater reports <code>BLOCKED</code>, the usual causes are a missing source folder or uncommitted changes in it. See <a href="../../recovery-validation.html">recovery and validation</a>.</p>
+<h2 id="release-status"><a class="header" href="#release-status">Release status</a></h2>
+<p>There are no GitHub releases yet. The plugin builds from its own source when you install it.</p>
 
                     </main>
 

@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/cybercore-ab4a5456.css">
+        <link rel="stylesheet" href="theme/cybercore-2e1e8e65.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d78249ca.js";
+            window.path_to_searchindex_js = "searchindex-e3951f4a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-f7a65dd1.js"></script>
@@ -179,28 +179,117 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="cybercore-master-documentation"><a class="header" href="#cybercore-master-documentation">Cybercore master documentation</a></h1>
-<p><strong>Public operator reference</strong> · <strong>Cybercore Systems Framework</strong></p>
-<p>This is the public-safe Cybercore documentation set. It is authored from
-Cybercore-owned public source and intentionally excludes internal notes,
-machine-specific paths, credentials, personal data, and internal operational
-records.</p>
+<p><strong>Guides for the Cybercore framework, its updater and every project it keeps up to date.</strong></p>
+<p>The updater only checks by default. It changes nothing until you confirm, or
+run it with <code>--apply</code>. The paths in examples are general, so adapt them to your
+own setup.</p>
 <h2 id="start-here"><a class="header" href="#start-here">Start here</a></h2>
+<div class="cards">
 <ul>
-<li><a href="architecture.html">Architecture and product map</a></li>
-<li><a href="operations.html">Updater operations</a></li>
-<li><a href="tui.html">TUI controls</a></li>
-<li><a href="control-panel.html">Control Panel</a></li>
-<li><a href="themes.html">Themes and the 312-theme model</a></li>
-<li><a href="recovery-validation.html">Recovery and validation</a></li>
+<li>
+<p><strong><a href="architecture.html">Architecture</a></strong></p>
+<p>How the framework, themes, updater and projects fit together.</p>
+</li>
+<li>
+<p><strong><a href="operations.html">Updater operations</a></strong></p>
+<p>Check, apply, repair and roll back updates safely.</p>
+</li>
+<li>
+<p><strong><a href="tui.html">Updater TUI</a></strong></p>
+<p>Every key in the updater’s terminal dashboard.</p>
+</li>
+<li>
+<p><strong><a href="control-panel.html">Updater Control Panel</a></strong></p>
+<p>The same updater in your browser, on your own computer.</p>
+</li>
+<li>
+<p><strong><a href="themes.html">Themes and assets</a></strong></p>
+<p>The 612 shared themes and how they reach each app.</p>
+</li>
+<li>
+<p><strong><a href="recovery-validation.html">Recovery and validation</a></strong></p>
+<p>Undo an update, and what to do when one is blocked.</p>
+</li>
 </ul>
-<h2 id="public-project-surfaces"><a class="header" href="#public-project-surfaces">Public project surfaces</a></h2>
+</div>
+
+<h2 id="projects"><a class="header" href="#projects">Projects</a></h2>
+<div class="cards">
 <ul>
-<li><a href="https://github.com/cybercoretech/cybercore">Cybercore repository</a></li>
-<li><a href="https://cybercoretech.github.io/cybercore-control-plane/">Cybercore Control Plane</a></li>
-<li><a href="https://cybercoretech.github.io/cybercore/docs.html">Cybercore project Pages</a></li>
+<li>
+<p><strong><a href="updater/cyberdesk/index.html">cyberdesk</a></strong></p>
+<p>A local notes portal and Markdown editor, backed by git.</p>
+<p><a href="updater/cyberdesk/index.html">Guide</a> · <a href="https://cybercoretech.github.io/cyberdesk/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="updater/cyberdeck-hub/index.html">cyberdeck-hub</a></strong></p>
+<p>The browser hub for Cybercore tools and hardware reports.</p>
+<p><a href="updater/cyberdeck-hub/index.html">Guide</a> · <a href="https://cybercoretech.github.io/cyberdeck-hub/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="updater/cyberterm/index.html">cyberterm</a></strong></p>
+<p>A GPU terminal for developers.</p>
+<p><a href="updater/cyberterm/index.html">Guide</a> · <a href="https://cybercoretech.github.io/cyberterm/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="updater/cyberplug/index.html">cyberplug</a></strong></p>
+<p>A terminal plugin manager for Omarchy’s Quattro shell.</p>
+<p><a href="updater/cyberplug/index.html">Guide</a> · <a href="https://cybercoretech.github.io/cyberplug/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="updater/omniscient/index.html">omniscient</a></strong></p>
+<p>A full-system audit for Linux, in the terminal.</p>
+<p><a href="updater/omniscient/index.html">Guide</a> · <a href="https://cybercoretech.github.io/omniscient/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="updater/cybermeta/index.html">cybermeta</a></strong></p>
+<p>Find and remove what your photos give away.</p>
+<p><a href="updater/cybermeta/index.html">Guide</a> · <a href="https://cybercoretech.github.io/cybermeta/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="updater/cybervault/index.html">cybervault</a></strong></p>
+<p>An encrypted vault for passwords and other secrets.</p>
+<p><a href="updater/cybervault/index.html">Guide</a> · <a href="https://cybercoretech.github.io/cybervault/">Website ↗</a></p>
+</li>
+<li>
+<p><strong><a href="updater/theme-studio/index.html">Theme Studio</a></strong></p>
+<p>Create and preview Cybercore themes in your browser.</p>
+</li>
 </ul>
-<p>All mutating operations require explicit operator intent. Examples use generic
-local paths and must be adapted to the installation environment.</p>
+</div>
+
+<h2 id="more-from-cybercore"><a class="header" href="#more-from-cybercore">More from Cybercore</a></h2>
+<div class="cards">
+<ul>
+<li>
+<p><strong><a href="https://cybercoretech.github.io/cybercore/">Cybercore framework ↗</a></strong></p>
+<p>The shared theme engine and tools behind every project.</p>
+</li>
+<li>
+<p><strong><a href="../theme-chooser.html">Theme chooser</a></strong></p>
+<p>Browse, search and preview every shared theme.</p>
+</li>
+<li>
+<p><strong><a href="https://cybercoretech.github.io/cybercore-control-plane/">Control Plane ↗</a></strong></p>
+<p>Where Cybercore themes, components and assets are managed and published.</p>
+</li>
+<li>
+<p><strong><a href="https://cybercoretech.github.io/cyberdeck/">Cyberdeck ↗</a></strong></p>
+<p>A system inspection framework for Arch Linux and Debian.</p>
+</li>
+<li>
+<p><strong><a href="https://cybercoretech.github.io/cyberwatch/">Cyberwatch ↗</a></strong></p>
+<p>A live dashboard for your own systemd services.</p>
+</li>
+<li>
+<p><strong><a href="other/betterjs/index.html">BetterJS handbook</a></strong></p>
+<p>TypeScript packages where the safe path is the default. A separate project, not part of Cybercore.</p>
+<p><a href="other/betterjs/index.html">Guide</a> · <a href="https://betterjs.pages.dev/">Website ↗</a></p>
+</li>
+</ul>
+</div>
+
+<p>The source is on <a href="https://github.com/cybercoretech/cybercore">GitHub</a>.</p>
 
                     </main>
 
