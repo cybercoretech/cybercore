@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-34f9a7ed.js";
+            window.path_to_searchindex_js = "../../searchindex-fd05db76.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-f7a65dd1.js"></script>
@@ -200,7 +200,7 @@
 <pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/cybercoretech/cybermeta/main/install.sh | sh
 </code></pre>
 <p>The script checks the download’s SHA-256 checksum and installs to <code>~/.local/bin</code>. There is also an <a href="https://cybercoretech.github.io/cybermeta-android-app/">Android app</a>.</p>
-<p>To update through the fleet updater, first set this task’s <code>source</code> in <code>tools/cybercore-consumers.json</code> to your own cybermeta checkout. Then, from the cybercore checkout:</p>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../tooling/cybermeta</code>:</p>
 <pre><code class="language-bash">python tools/cybercore-update.py --consumer cybermeta           # check only
 python tools/cybercore-update.py --consumer cybermeta --apply   # build and install
 </code></pre>
