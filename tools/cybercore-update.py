@@ -101,6 +101,9 @@ def process_consumer(item: dict[str, Any], apply: bool) -> str:
     if not has_only_allowed_changes(source, item.get("allowed_dirty", [])):
         print(f"BLOCKED {item['name']}: worktree is dirty: {source}")
         return "blocked"
+    if not (source / "Cargo.toml").is_file():
+        print(f"BLOCKED {item['name']}: no Cargo.toml in {source} (is another branch checked out?)")
+        return "blocked"
 
     info = metadata(source, item["package"])
     manifest = info["package"]["manifest_path"]

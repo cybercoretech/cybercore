@@ -29,7 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/cybercoretech/cybermeta/main/instal
 
 The script checks the download's SHA-256 checksum and installs to `~/.local/bin`. There is also an [Android app](https://cybercoretech.github.io/cybermeta-android-app/).
 
-To update through the fleet updater, first set this task's `source` in `tools/cybercore-consumers.json` to your own cybermeta checkout. Then, from the cybercore checkout:
+To update through the fleet updater, run this from the cybercore checkout. It expects the source at `../../tooling/cybermeta`:
 
 ```bash
 python tools/cybercore-update.py --consumer cybermeta           # check only

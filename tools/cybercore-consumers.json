@@ -61,7 +61,7 @@
     },
     {
       "name": "cybermeta",
-      "source": "/home/raven/cybermeta",
+      "source": "../../tooling/cybermeta",
       "package": "cybermeta",
       "binary": "cybermeta",
       "install": "~/.local/bin/cybermeta",
@@ -69,7 +69,7 @@
     },
     {
       "name": "cybervault",
-      "source": "/home/raven/.cargo/git/checkouts/cybervault-816c0e4730cf77d6/17196d0",
+      "source": "../../security/cybervault",
       "package": "cybervault",
       "binary": "cybervault",
       "install": "~/.local/bin/cybervault",

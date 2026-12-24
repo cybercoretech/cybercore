@@ -30,7 +30,7 @@ cybervault init   # create your vault
 
 The script checks the download's SHA-256 checksum and installs to `~/.local/bin`. Install [Keysmith](https://github.com/cybercoretech/keysmith) too if you want to generate passwords inside cybervault.
 
-To update through the fleet updater, first set this task's `source` in `tools/cybercore-consumers.json` to your own cybervault checkout. Then, from the cybercore checkout:
+To update through the fleet updater, run this from the cybercore checkout. It expects the source at `../../security/cybervault`:
 
 ```bash
 python tools/cybercore-update.py --consumer cybervault           # check only
