@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-34f9a7ed.js";
+            window.path_to_searchindex_js = "searchindex-b6d90c94.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-f7a65dd1.js"></script>
@@ -362,6 +362,9 @@ operation state.</p>
 </div>
 <p>Cybercore status colors distinguish navigation, selection, ready, running,
 failure, and diagnostics states.</p>
+<h2 id="which-checkout-it-uses"><a class="header" href="#which-checkout-it-uses">Which checkout it uses</a></h2>
+<p>The TUI works in the folder set in <code>CYBERCORE_ROOT</code>. Without that setting, it uses
+the cybercore checkout around the current folder, then the one it was built from.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="updater-control-panel"><a class="header" href="#updater-control-panel">Updater Control Panel</a></h1>
 <p>The loopback Control Panel exposes the fleet dashboard and extended operations
@@ -376,6 +379,9 @@ without replacing the CLI or TUI.</p>
 </ul>
 <p>The Panel is intended for local use. Keep it bound to loopback and place any
 remote access behind an authenticated, explicitly configured gateway.</p>
+<h2 id="which-checkout-it-uses-1"><a class="header" href="#which-checkout-it-uses-1">Which checkout it uses</a></h2>
+<p>The Panel works in the folder set in <code>CYBERCORE_ROOT</code>. Without that setting, it uses
+the cybercore checkout around the current folder, then the one it was built from.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="themes-and-assets"><a class="header" href="#themes-and-assets">Themes and assets</a></h1>
 <p>Cybercore ships <strong>612 themes</strong>:</p>
@@ -926,7 +932,7 @@ omniscient --journal --priority 3   # recent errors
 <pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/cybercoretech/cybermeta/main/install.sh | sh
 </code></pre>
 <p>The script checks the download’s SHA-256 checksum and installs to <code>~/.local/bin</code>. There is also an <a href="https://cybercoretech.github.io/cybermeta-android-app/">Android app</a>.</p>
-<p>To update through the fleet updater, first set this task’s <code>source</code> in <code>tools/cybercore-consumers.json</code> to your own cybermeta checkout. Then, from the cybercore checkout:</p>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../tooling/cybermeta</code>:</p>
 <pre><code class="language-bash">python tools/cybercore-update.py --consumer cybermeta           # check only
 python tools/cybercore-update.py --consumer cybermeta --apply   # build and install
 </code></pre>
@@ -1007,7 +1013,7 @@ cybermeta scrub photo.jpg --dry-run # show what would go
 cybervault init   # create your vault
 </code></pre>
 <p>The script checks the download’s SHA-256 checksum and installs to <code>~/.local/bin</code>. Install <a href="https://github.com/cybercoretech/keysmith">Keysmith</a> too if you want to generate passwords inside cybervault.</p>
-<p>To update through the fleet updater, first set this task’s <code>source</code> in <code>tools/cybercore-consumers.json</code> to your own cybervault checkout. Then, from the cybercore checkout:</p>
+<p>To update through the fleet updater, run this from the cybercore checkout. It expects the source at <code>../../security/cybervault</code>:</p>
 <pre><code class="language-bash">python tools/cybercore-update.py --consumer cybervault           # check only
 python tools/cybercore-update.py --consumer cybervault --apply   # build and install
 </code></pre>
@@ -1107,6 +1113,7 @@ python tools/cybercore-update.py --consumer theme-studio --apply   # build and i
 </thead>
 <tbody>
 <tr><td><code>CYBERCORE_THEME_STUDIO_BIND</code></td><td><code>127.0.0.1:8761</code></td><td>Address and port</td></tr>
+<tr><td><code>CYBERCORE_THEME_STUDIO_DOCS</code></td><td>the public docs</td><td>Folder with a built mdBook to show at <code>/docs</code></td></tr>
 <tr><td><code>CYBERCORE_CONFIG_DIR</code></td><td><code>~/.config/cybercore</code></td><td>Where themes are saved</td></tr>
 </tbody>
 </table>
