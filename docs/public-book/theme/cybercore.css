@@ -194,6 +194,51 @@
   background: #0d1422;
 }
 
+/* Front page cards: a plain Markdown list inside <div class="cards">. */
+.navy .cards > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 15px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navy .cards > ul > li {
+  position: relative;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #263454;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #0d1422, #090e19);
+}
+
+.navy .cards > ul > li::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, #b57bff, #22e6ff, transparent);
+  content: "";
+}
+
+.navy .cards > ul > li:hover,
+.navy .cards > ul > li:focus-within {
+  border-color: #22e6ff;
+}
+
+.navy .cards p {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+}
+
+.navy .cards p:last-child {
+  margin-bottom: 0;
+}
+
+.navy .cards strong a {
+  font: 700 1.7rem "JetBrains Mono", ui-monospace, monospace;
+}
+
 @media (max-width: 800px) {
   .navy {
     --sidebar-target-width: min(296px, 82vw);
@@ -229,7 +274,8 @@
     min-height: 32px;
   }
 
-  .navy .content li > a {
+  .navy .content li > a,
+  .navy .cards a {
     display: inline-block;
     padding-block: 4px;
   }
