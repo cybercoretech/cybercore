@@ -25,6 +25,11 @@
 
 # Other projects
 
+- [GhostPort](other/ghostport/index.md)
+  - [Connect two machines](other/ghostport/setup.md)
+  - [Links](other/ghostport/links.md)
+  - [Run and manage it](other/ghostport/running.md)
+  - [Security and troubleshooting](other/ghostport/security.md)
 - [BetterJS](other/betterjs/index.md)
   - [Getting started](other/betterjs/getting-started.md)
   - [Core concepts](other/betterjs/concepts.md)
