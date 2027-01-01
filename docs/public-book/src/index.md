@@ -112,6 +112,12 @@ own setup.
 
   A live dashboard for your own systemd services.
 
+- **[GhostPort](other/ghostport/index.md)**
+
+  Encrypted links between your machines, even from behind a router.
+
+  [Guide](other/ghostport/index.md) · [Website ↗](https://cybercoretech.github.io/ghostport/)
+
 - **[BetterJS handbook](other/betterjs/index.md)**
 
   TypeScript packages where the safe path is the default. A separate project, not part of Cybercore.
