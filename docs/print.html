@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b6d90c94.js";
+            window.path_to_searchindex_js = "searchindex-5fbf82e9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-f7a65dd1.js"></script>
+        <script src="toc-20bed35f.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -281,6 +281,11 @@ own setup.</p>
 <li>
 <p><strong><a href="https://cybercoretech.github.io/cyberwatch/">Cyberwatch ↗</a></strong></p>
 <p>A live dashboard for your own systemd services.</p>
+</li>
+<li>
+<p><strong><a href="#ghostport">GhostPort</a></strong></p>
+<p>Encrypted links between your machines, even from behind a router.</p>
+<p><a href="#ghostport">Guide</a> · <a href="https://cybercoretech.github.io/ghostport/">Website ↗</a></p>
 </li>
 <li>
 <p><strong><a href="#betterjs">BetterJS handbook</a></strong></p>
@@ -1362,6 +1367,231 @@ python tools/cybercore-update.py --consumer dwcode-themes --apply   # sync
 </ul>
 <p>See <a href="#recovery-and-validation">recovery and validation</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="ghostport"><a class="header" href="#ghostport">GhostPort</a></h1>
+<p>GhostPort is an encrypted port forwarder. It lets two machines you control reach each other’s services, even when one of them sits behind a router that blocks incoming connections. It works like <code>ssh -L</code> and <code>ssh -R</code>, but neither side needs an SSH server.</p>
+<p>One machine is the <strong>server</strong>: it has an address the other can reach. The other is the <strong>client</strong>: it only ever dials out, so it needs no public address and no port forwarding on its router.</p>
+<h2 id="what-it-does"><a class="header" href="#what-it-does">What it does</a></h2>
+<ul>
+<li><strong>Forward links</strong> reach a service near the server from a port on the client.</li>
+<li><strong>Reverse links</strong> do the opposite: they make something on the client reachable through the server.</li>
+<li><strong>Several machines</strong> can connect to one server, each limited to the links you give it.</li>
+<li><strong>Every connection is encrypted</strong>, and a machine whose key you haven’t listed can’t connect.</li>
+<li><strong>Links can change while it runs</strong>, without dropping the others.</li>
+<li><strong>UDP</strong> works on forward links.</li>
+</ul>
+<h2 id="install"><a class="header" href="#install">Install</a></h2>
+<p>On Linux or macOS (x86_64 or ARM), on both machines:</p>
+<pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/cybercoretech/ghostport/main/install.sh | sh
+</code></pre>
+<p>The script checks the download’s SHA-256 checksum and installs to <code>~/.local/bin</code>. To build it yourself with Rust, run this in a copy of the source:</p>
+<pre><code class="language-bash">cargo build --release --features udp
+</code></pre>
+<h2 id="where-to-start"><a class="header" href="#where-to-start">Where to start</a></h2>
+<ul>
+<li><a href="#connect-two-machines">Connect two machines</a>: from nothing to a working link.</li>
+<li><a href="#links">Links</a>: forward, reverse, UDP, several machines, and changing links while it runs.</li>
+<li><a href="#run-and-manage-it">Run and manage it</a>: start at boot, the terminal app, and live status.</li>
+<li><a href="#security-and-troubleshooting">Security and troubleshooting</a>: what it protects, what it doesn’t, and what to check when a link won’t connect.</li>
+</ul>
+<h2 id="project-links"><a class="header" href="#project-links">Project links</a></h2>
+<ul>
+<li><a href="https://cybercoretech.github.io/ghostport/">Website</a></li>
+<li><a href="https://github.com/cybercoretech/ghostport">Source code</a></li>
+<li><a href="https://github.com/cybercoretech/ghostport/releases">Releases</a></li>
+<li><a href="https://github.com/cybercoretech/ghostport/issues">Issues</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="connect-two-machines"><a class="header" href="#connect-two-machines">Connect two machines</a></h1>
+<p>This sets up one link: a database on a home server, reached from a laptop. <a href="#install">Install GhostPort</a> on both machines first.</p>
+<h2 id="1-make-a-key-on-each-machine"><a class="header" href="#1-make-a-key-on-each-machine">1. Make a key on each machine</a></h2>
+<pre><code class="language-bash">ghostport keygen
+</code></pre>
+<p>This saves a private key to <code>~/.config/ghostport/identity.key</code> and prints the public key. Keep the private key where it is. You’ll copy each <strong>public</strong> key to the other machine.</p>
+<p>It also prints a fingerprint. Compare it with the other side, by phone or chat, to catch a copying mistake.</p>
+<h2 id="2-write-the-servers-config"><a class="header" href="#2-write-the-servers-config">2. Write the server’s config</a></h2>
+<p>On the home server, save this as <code>~/.config/ghostport/config.toml</code>. Put in the laptop’s public key and the full path to this machine’s private key. <code>~</code> doesn’t work in this file; <code>echo ~/.config/ghostport/identity.key</code> prints the full path:</p>
+<pre><code class="language-toml">role = "server"
+private_key_path = "/full/path/to/identity.key"
+listen_control = "0.0.0.0:9000"
+listen_data = "0.0.0.0:9001"
+
+[[peers]]
+name = "laptop"
+public_key = "&lt;the laptop's public key&gt;"
+links = ["homedb"]
+
+[[links]]
+id = "homedb"
+mode = "forward"
+target = "127.0.0.1:5432"
+</code></pre>
+<p>The laptop has to be able to reach both ports, 9000 and 9001. Open them in the server’s firewall, and forward them on its router if the laptop connects from outside.</p>
+<h2 id="3-write-the-clients-config"><a class="header" href="#3-write-the-clients-config">3. Write the client’s config</a></h2>
+<p>On the laptop, save this in the same place. Put in the server’s address and public key, and the laptop’s own private key path:</p>
+<pre><code class="language-toml">role = "client"
+private_key_path = "/full/path/to/identity.key"
+peer_public_key = "&lt;the server's public key&gt;"
+server_control_addr = "myhome.example.com:9000"
+server_data_addr = "myhome.example.com:9001"
+
+[[links]]
+id = "homedb"
+mode = "forward"
+listen = "127.0.0.1:5432"
+</code></pre>
+<p>The link’s <code>id</code> and <code>mode</code> must be the same on both sides.</p>
+<h2 id="4-check-both-files"><a class="header" href="#4-check-both-files">4. Check both files</a></h2>
+<pre><code class="language-bash">ghostport check ~/.config/ghostport/config.toml
+</code></pre>
+<p>This finds mistakes without starting anything. It only sees one machine’s file, so it can’t tell you if the two sides don’t match.</p>
+<h2 id="5-start-both-sides"><a class="header" href="#5-start-both-sides">5. Start both sides</a></h2>
+<p>Run this on each machine:</p>
+<pre><code class="language-bash">ghostport run ~/.config/ghostport/config.toml
+</code></pre>
+<p>Then, in another terminal:</p>
+<pre><code class="language-bash">ghostport status
+</code></pre>
+<p>Look for <code>control channel: connected</code>. The laptop can now open the database at <code>127.0.0.1:5432</code>, as if it were running there.</p>
+<p>Next, <a href="#start-at-boot">start it at boot</a> or <a href="#links">add more links</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="links"><a class="header" href="#links">Links</a></h1>
+<p>Each link has an entry in both machines’ configs, with the same <code>id</code> and <code>mode</code>. One side listens on a port and the other connects to the service:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Mode</th><th>On the server</th><th>On the client</th></tr>
+</thead>
+<tbody>
+<tr><td><code>forward</code></td><td><code>target</code>: the service to reach</td><td><code>listen</code>: the port you connect to</td></tr>
+<tr><td><code>reverse</code></td><td><code>listen</code>: the port others connect to</td><td><code>target</code>: the service to share</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>127.0.0.1</code> in <code>listen</code> means only that machine can use the port. <code>0.0.0.0</code> opens it to every network the machine is on. GhostPort doesn’t ask for a password on that port, so only open it that way if the service has its own sign-in or is meant to be public.</p>
+<h2 id="forward-reach-a-service-near-the-server"><a class="header" href="#forward-reach-a-service-near-the-server">Forward: reach a service near the server</a></h2>
+<p><a href="#connect-two-machines">Connect two machines</a> builds one of these from start to finish.</p>
+<h2 id="reverse-share-something-from-the-client"><a class="header" href="#reverse-share-something-from-the-client">Reverse: share something from the client</a></h2>
+<p>This puts a laptop’s local web server on port 8080 of the server. On the server:</p>
+<pre><code class="language-toml">[[links]]
+id = "laptop-dev"
+mode = "reverse"
+listen = "0.0.0.0:8080"
+</code></pre>
+<p>On the laptop:</p>
+<pre><code class="language-toml">[[links]]
+id = "laptop-dev"
+mode = "reverse"
+target = "127.0.0.1:3000"
+</code></pre>
+<p>Then add <code>"laptop-dev"</code> to the laptop’s <code>links</code> on the server:</p>
+<pre><code class="language-toml">links = ["homedb", "laptop-dev"]
+</code></pre>
+<h2 id="several-machines-on-one-server"><a class="header" href="#several-machines-on-one-server">Several machines on one server</a></h2>
+<p>Add a <code>[[peers]]</code> entry for each machine, with its own key and its own list of links:</p>
+<pre><code class="language-toml">[[peers]]
+name = "studio"
+public_key = "&lt;the studio machine's public key&gt;"
+links = ["studio-web"]
+</code></pre>
+<p>Each name in <code>links</code> needs its own <code>[[links]]</code> entry too. A machine can only use the links in its own list.</p>
+<p>From v0.2.0 on, several machines can share reverse links at the same time. If two connected machines offer the same reverse link, either one may get each request.</p>
+<h2 id="udp"><a class="header" href="#udp">UDP</a></h2>
+<p>Forward links can carry UDP. The downloads include it from v0.3.0. Add <code>transport = "udp"</code> to the link on both sides, and give both machines the shared UDP address.</p>
+<p>On the server, <code>listen_udp</code> goes near the top of the file, with the other addresses:</p>
+<pre><code class="language-toml">listen_udp = "0.0.0.0:9002"
+
+[[links]]
+id = "game"
+mode = "forward"
+transport = "udp"
+target = "127.0.0.1:27015"
+</code></pre>
+<p>On the client, <code>server_udp_addr</code> goes near the top too:</p>
+<pre><code class="language-toml">server_udp_addr = "myhome.example.com:9002"
+
+[[links]]
+id = "game"
+mode = "forward"
+transport = "udp"
+listen = "127.0.0.1:27015"
+</code></pre>
+<p>Add <code>"game"</code> to the client’s <code>links</code> on the server, and open the UDP port in the server’s firewall. No UDP port opens unless a link uses it. UDP is newer than TCP here, so read <a href="#udp-links">its limits</a> first.</p>
+<h2 id="change-links-while-it-runs"><a class="header" href="#change-links-while-it-runs">Change links while it runs</a></h2>
+<p>From v0.3.0 on, edit the config and run:</p>
+<pre><code class="language-bash">ghostport reload
+</code></pre>
+<p>It reports what changed, such as <code>reloaded: added link "photos"</code>.</p>
+<ul>
+<li>Links and machines you didn’t change keep their open connections.</li>
+<li>A link you change or remove closes its connections right away. So does a machine you remove.</li>
+<li>If anything can’t be applied, nothing changes and it tells you why.</li>
+</ul>
+<p>Each machine reloads its own file, so a new link needs a reload on both. Keys, server addresses and UDP links still need a restart. So do changes to <code>[[peers]]</code> on a server that has UDP links.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="run-and-manage-it"><a class="header" href="#run-and-manage-it">Run and manage it</a></h1>
+<h2 id="start-at-boot"><a class="header" href="#start-at-boot">Start at boot</a></h2>
+<p>On Linux with systemd, the terminal app can set this up. Open it with your config:</p>
+<pre><code class="language-bash">ghostport tui ~/.config/ghostport/config.toml
+</code></pre>
+<p>Press <code>3</code> for <strong>Service</strong> and choose <strong>Install systemd unit</strong>. It asks for your password, because the unit goes in a system folder. Then run:</p>
+<pre><code class="language-bash">sudo systemctl enable --now ghostport
+</code></pre>
+<p>The unit runs GhostPort as your user, with limited access to the rest of the system. Its logs are in <code>journalctl -u ghostport</code>.</p>
+<h2 id="the-terminal-app"><a class="header" href="#the-terminal-app">The terminal app</a></h2>
+<p><code>ghostport tui</code> has four tabs. Press a number to switch:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Tab</th><th>What it’s for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1</code></td><td>Status</td><td>Live connections and speed for each link</td></tr>
+<tr><td><code>2</code></td><td>Links</td><td>Add, edit and remove links</td></tr>
+<tr><td><code>3</code></td><td>Service</td><td>Start, stop, install, and read recent logs</td></tr>
+<tr><td><code>4</code></td><td>Peers</td><td>Choose which machines may connect, and to which links (server only)</td></tr>
+</tbody>
+</table>
+</div>
+<p>On Links and Peers, press <code>a</code> to add, <code>e</code> to edit and <code>d</code> to remove. Nothing is written until you press <code>s</code> to save, and a config with mistakes is refused. Then press <code>r</code> to apply it to the running copy.</p>
+<p>UDP links, keys and server addresses can’t be edited here yet. Change those in the config file.</p>
+<h2 id="check-on-it"><a class="header" href="#check-on-it">Check on it</a></h2>
+<pre><code class="language-bash">ghostport status            # once
+ghostport status --watch    # every second
+ghostport status --json     # for scripts
+</code></pre>
+<h2 id="update"><a class="header" href="#update">Update</a></h2>
+<p>Run the <a href="#install">install command</a> again, then restart GhostPort:</p>
+<pre><code class="language-bash">sudo systemctl restart ghostport
+</code></pre>
+<p>Restarting drops open connections, and the client reconnects by itself.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="security-and-troubleshooting"><a class="header" href="#security-and-troubleshooting">Security and troubleshooting</a></h1>
+<h2 id="what-it-protects"><a class="header" href="#what-it-protects">What it protects</a></h2>
+<ul>
+<li><strong>Who can connect.</strong> Each side lists the other’s public key. A machine without the matching private key can’t finish connecting.</li>
+<li><strong>What others can see.</strong> Everything between the two machines is encrypted, and tampering is detected.</li>
+<li><strong>What each machine can reach.</strong> The server limits every machine to its own list of links.</li>
+<li><strong>Floods.</strong> Repeated failed attempts from one address are blocked before they cost the server much work.</li>
+</ul>
+<h2 id="what-it-doesnt-protect"><a class="header" href="#what-it-doesnt-protect">What it doesn’t protect</a></h2>
+<ul>
+<li><strong>A stolen private key.</strong> Whoever has it can connect as that machine. Make a new key with <code>ghostport keygen</code>, put the new public key on the other side, and restart both.</li>
+<li><strong>The service itself.</strong> Anyone who can reach a link’s <code>listen</code> port can use the link. See <a href="#links">Links</a> before opening one beyond <code>127.0.0.1</code>.</li>
+<li><strong>A machine you removed, until you apply it.</strong> Editing the config does nothing until you run <code>ghostport reload</code> or restart.</li>
+</ul>
+<h3 id="udp-links"><a class="header" href="#udp-links">UDP links</a></h3>
+<p>UDP uses the same keys and encryption, but it’s newer and has limits. Replayed traffic isn’t fully blocked yet, and a session breaks if the client’s address changes partway through.</p>
+<p>The full list is in the project’s <a href="https://github.com/cybercoretech/ghostport/blob/main/SECURITY.md">security policy</a>, which also says how to report a problem.</p>
+<h2 id="when-a-link-wont-connect"><a class="header" href="#when-a-link-wont-connect">When a link won’t connect</a></h2>
+<ol>
+<li><strong>Run <code>ghostport status</code> on both machines.</strong> If it can’t reach GhostPort, it isn’t running there.</li>
+<li><strong>Look at <code>control channel</code>.</strong> If it says disconnected, check that the client can reach both server ports, and compare the keys. <code>ghostport check</code> prints the fingerprint of every key it finds.</li>
+<li><strong>Check the link on both sides.</strong> The <code>id</code> and <code>mode</code> must match, and the server’s entry for that machine must list the link.</li>
+<li><strong>Check the service.</strong> GhostPort can connect and still have nothing to talk to. Try the <code>target</code> address directly on the machine that has it.</li>
+<li><strong>Read the log</strong> with <code>journalctl -u ghostport</code>, or in the terminal where you ran it.</li>
+</ol>
+<p>After a network drops without warning, it can take up to 45 seconds to notice and reconnect.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="betterjs"><a class="header" href="#betterjs">BetterJS</a></h1>
 <p>BetterJS is a set of small TypeScript packages for everyday JavaScript and TypeScript work, built on one idea: a function that can fail should say so in its type. Anything that can fail returns the same <code>Result</code>, so validation, retries, timeouts, date parsing, HTTP calls and route handlers all chain the same way, without try/catch.</p>
 <blockquote>
@@ -1389,7 +1619,7 @@ python tools/cybercore-update.py --consumer dwcode-themes --apply   # sync
 </tbody>
 </table>
 </div>
-<h2 id="where-to-start"><a class="header" href="#where-to-start">Where to start</a></h2>
+<h2 id="where-to-start-1"><a class="header" href="#where-to-start-1">Where to start</a></h2>
 <ul>
 <li><a href="#getting-started">Getting started</a>: install a package and handle your first <code>Result</code>.</li>
 <li><a href="#core-concepts">Core concepts</a>: why a <code>Result</code> beats <code>throw</code>, with a real example.</li>
@@ -1553,7 +1783,7 @@ const initials = (name: string) =&gt;
 <p>Explicit success/failure handling for TypeScript and JavaScript.</p>
 <p><code>Result&lt;T, E&gt;</code> is either an <code>Ok&lt;T&gt;</code> holding a value or an <code>Err&lt;E&gt;</code> holding an
 error. It replaces exceptions with a value you can inspect, match, and chain.</p>
-<h2 id="install"><a class="header" href="#install">Install</a></h2>
+<h2 id="install-1"><a class="header" href="#install-1">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/result
 </code></pre>
 <h2 id="usage"><a class="header" href="#usage">Usage</a></h2>
@@ -1607,7 +1837,7 @@ tree-shake as ordinary data.</li>
 <p>TypeScript types vanish at runtime. This package checks the data that actually
 arrives from JSON, files, networks, or untyped JavaScript callers, and returns
 the same type you declared.</p>
-<h2 id="install-1"><a class="header" href="#install-1">Install</a></h2>
+<h2 id="install-2"><a class="header" href="#install-2">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/validation
 </code></pre>
 <h2 id="usage-1"><a class="header" href="#usage-1">Usage</a></h2>
@@ -1702,7 +1932,7 @@ validating.</li>
 <h1 id="betterjs-devdatetime"><a class="header" href="#betterjs-devdatetime">@betterjs-dev/datetime</a></h1>
 <p>Date and time utilities for TypeScript and JavaScript. Pure functions over the
 native <code>Date</code>: nothing mutates its input.</p>
-<h2 id="install-2"><a class="header" href="#install-2">Install</a></h2>
+<h2 id="install-3"><a class="header" href="#install-3">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/datetime
 </code></pre>
 <h2 id="api-2"><a class="header" href="#api-2">API</a></h2>
@@ -1759,7 +1989,7 @@ so callers decide what an invalid date means.</li>
 <h1 id="betterjs-devtypes"><a class="header" href="#betterjs-devtypes">@betterjs-dev/types</a></h1>
 <p>Reusable TypeScript types and type-level utilities. Types only: nothing is
 emitted at runtime.</p>
-<h2 id="install-3"><a class="header" href="#install-3">Install</a></h2>
+<h2 id="install-4"><a class="header" href="#install-4">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/types
 </code></pre>
 <h2 id="api-3"><a class="header" href="#api-3">API</a></h2>
@@ -1807,7 +2037,7 @@ pnpm test        # runs the file (assertions are no-ops at runtime)
 <p>Immutable data helpers and patterns for TypeScript and JavaScript. Every
 function returns a new value (or a frozen one) and never changes its input’s
 contents.</p>
-<h2 id="install-4"><a class="header" href="#install-4">Install</a></h2>
+<h2 id="install-5"><a class="header" href="#install-5">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/immutable
 </code></pre>
 <h2 id="api-4"><a class="header" href="#api-4">API</a></h2>
@@ -1856,7 +2086,7 @@ are ignored.</li>
 <code>@betterjs-dev</code> packages build on. It is <strong>not</strong> an umbrella that re-exports the
 other packages, and it is not a dumping ground for helpers that belong in
 <code>utils</code>, <code>types</code>, <code>result</code> or a focused package.</p>
-<h2 id="install-5"><a class="header" href="#install-5">Install</a></h2>
+<h2 id="install-6"><a class="header" href="#install-6">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/core
 </code></pre>
 <h2 id="api-5"><a class="header" href="#api-5">API</a></h2>
@@ -1905,7 +2135,7 @@ error classes until a deliberate refactor moves them onto <code>BetterJsError</c
 dependency-free, and does not fit a focused package better (<code>result</code>, <code>async</code>,
 <code>validation</code>, <code>collections</code>, <code>datetime</code>, <code>immutable</code>, <code>types</code>). This package is
 not a dumping ground.</p>
-<h2 id="install-6"><a class="header" href="#install-6">Install</a></h2>
+<h2 id="install-7"><a class="header" href="#install-7">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/utils
 </code></pre>
 <h2 id="api-6"><a class="header" href="#api-6">API</a></h2>
@@ -1958,7 +2188,7 @@ instances, <code>Map</code>, <code>Set</code> and cycles are compared by referen
 <p>Useful collection abstractions and operations for TypeScript and JavaScript.</p>
 <p>Plain functions over plain arrays and objects: no wrapper classes, no hidden
 state, and nothing mutates its input.</p>
-<h2 id="install-7"><a class="header" href="#install-7">Install</a></h2>
+<h2 id="install-8"><a class="header" href="#install-8">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/collections
 </code></pre>
 <h2 id="api-7"><a class="header" href="#api-7">API</a></h2>
@@ -2004,7 +2234,7 @@ instead of silently producing nonsense.</li>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="betterjs-devasync"><a class="header" href="#betterjs-devasync">@betterjs-dev/async</a></h1>
 <p>Async control-flow and promise utilities for TypeScript and JavaScript.</p>
-<h2 id="install-8"><a class="header" href="#install-8">Install</a></h2>
+<h2 id="install-9"><a class="header" href="#install-9">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/async
 </code></pre>
 <h2 id="api-8"><a class="header" href="#api-8">API</a></h2>
@@ -2086,7 +2316,7 @@ is safe to repeat, and an optional schema check of the response body.</p>
 <p>Web standard only (<code>fetch</code>, <code>Response</code>, <code>AbortController</code>), so it runs the same
 in browsers, Node 20+, Deno, Bun and Workers. No third-party dependencies;
 under 3 KB minified and gzipped.</p>
-<h2 id="install-9"><a class="header" href="#install-9">Install</a></h2>
+<h2 id="install-10"><a class="header" href="#install-10">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/http
 </code></pre>
 <h2 id="usage-9"><a class="header" href="#usage-9">Usage</a></h2>
@@ -2210,7 +2440,7 @@ input, and turns the <code>Result</code> it returns into a <code>Response</code>
 <p>It is not a router: it makes a web-standard <code>(request) =&gt; Promise&lt;Response&gt;</code>
 that plugs into the router you already use, in Hono, Next.js, Bun, Deno or
 Workers. No third-party dependencies; about 1.3 KB minified and gzipped.</p>
-<h2 id="install-10"><a class="header" href="#install-10">Install</a></h2>
+<h2 id="install-11"><a class="header" href="#install-11">Install</a></h2>
 <pre><code class="language-sh">pnpm add @betterjs-dev/handler
 </code></pre>
 <h2 id="usage-10"><a class="header" href="#usage-10">Usage</a></h2>
